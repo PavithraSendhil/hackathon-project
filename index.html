@@ -1,9 +1,1044 @@
-<!DOCTYPE html>
-<html>
+﻿<!DOCTYPE html>
+<html lang="en">
 <head>
-  <title>Hackathon Project</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Predictive Disaster Management Platform</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --bg:#0d1117;--bg2:#161b22;--bg3:#21262d;--border:#30363d;
+      --text:#e6edf3;--text2:#8b949e;--text3:#6e7681;
+      --red:#f85149;--orange:#f0883e;--yellow:#d29922;--green:#3fb950;--blue:#58a6ff;--purple:#bc8cff;
+      --critical:#f85149;--high:#f0883e;--moderate:#d29922;--low:#3fb950;
+      --shadow:0 4px 24px rgba(0,0,0,.4);
+      --radius:8px;
+    }
+    html,body{height:100%;overflow:hidden}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column}
+
+    /* ── Alert Banner ── */
+    #alert-banner{
+      padding:10px 20px;text-align:center;font-weight:700;font-size:.9rem;
+      letter-spacing:.05em;display:none;position:relative;z-index:200;
+      transition:background .4s,color .4s;
+    }
+    #alert-banner.show{display:block}
+    #alert-banner.all-clear{background:#0d2818;color:var(--green);border-bottom:1px solid var(--green)}
+    #alert-banner.moderate{background:#2d2000;color:var(--yellow);border-bottom:1px solid var(--yellow)}
+    #alert-banner.high{background:#2d1500;color:var(--orange);border-bottom:1px solid var(--orange)}
+    #alert-banner.critical{background:#2d0a0a;color:var(--red);border-bottom:2px solid var(--red);animation:pulse-banner 1.5s infinite}
+    @keyframes pulse-banner{0%,100%{opacity:1}50%{opacity:.7}}
+
+    /* ── Header ── */
+    header{
+      background:var(--bg2);border-bottom:1px solid var(--border);
+      padding:0 20px;height:56px;display:flex;align-items:center;
+      justify-content:space-between;flex-shrink:0;z-index:100;
+    }
+    .brand{display:flex;align-items:center;gap:10px;font-size:1rem;font-weight:700}
+    .brand-icon{font-size:1.4rem}
+    .header-right{display:flex;align-items:center;gap:12px}
+    .mode-badge{
+      font-size:.7rem;font-weight:700;padding:3px 10px;border-radius:20px;
+      background:#0d2818;color:var(--green);border:1px solid var(--green);
+      text-transform:uppercase;letter-spacing:.06em;
+    }
+    .mode-badge.mock{background:#1a1a2e;color:var(--blue);border-color:var(--blue)}
+    #cycle-counter{font-size:.75rem;color:var(--text2)}
+    .btn-refresh{
+      background:var(--bg3);border:1px solid var(--border);color:var(--text);
+      padding:6px 14px;border-radius:var(--radius);font-size:.8rem;font-weight:600;
+      cursor:pointer;transition:background .15s;
+    }
+    .btn-refresh:hover{background:#2d333b}
+
+    /* ── Main layout ── */
+    .app-body{display:flex;flex:1;overflow:hidden}
+
+    /* ── Sidebar ── */
+    .sidebar{
+      width:340px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);
+      display:flex;flex-direction:column;overflow:hidden;
+    }
+    .sidebar-tabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0}
+    .tab-btn{
+      flex:1;padding:10px 4px;background:none;border:none;color:var(--text2);
+      font-size:.78rem;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;
+      transition:color .15s,border-color .15s;
+    }
+    .tab-btn.active{color:var(--blue);border-bottom-color:var(--blue)}
+    .tab-panel{display:none;flex:1;overflow-y:auto;padding:12px}
+    .tab-panel.active{display:flex;flex-direction:column;gap:10px}
+
+    /* ── Stat cards ── */
+    .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px}
+    .stat-card{
+      background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);
+      padding:12px 14px;display:flex;flex-direction:column;gap:4px;
+    }
+    .stat-label{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text2)}
+    .stat-value{font-size:1.6rem;font-weight:700;line-height:1}
+    .stat-card.critical .stat-value{color:var(--critical)}
+    .stat-card.high .stat-value{color:var(--high)}
+    .stat-card.moderate .stat-value{color:var(--moderate)}
+    .stat-card.low .stat-value{color:var(--low)}
+    .stat-card.blue .stat-value{color:var(--blue)}
+    .stat-card.purple .stat-value{color:var(--purple)}
+
+    /* ── Section headers ── */
+    .section-title{
+      font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;
+      color:var(--text2);margin-bottom:6px;display:flex;align-items:center;gap:6px;
+    }
+    .section-title .dot{width:6px;height:6px;border-radius:50%;background:var(--blue);display:inline-block}
+
+    /* ── Alert feed ── */
+    .alert-item{
+      background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);
+      padding:10px 12px;display:flex;flex-direction:column;gap:6px;
+      transition:border-color .2s;cursor:pointer;
+    }
+    .alert-item:hover{border-color:var(--blue)}
+    .alert-item.acknowledged{opacity:.5}
+    .alert-item.critical{border-left:3px solid var(--critical)}
+    .alert-item.high{border-left:3px solid var(--high)}
+    .alert-item.moderate{border-left:3px solid var(--moderate)}
+    .alert-item.low{border-left:3px solid var(--low)}
+    .alert-header{display:flex;align-items:center;justify-content:space-between;gap:6px}
+    .alert-type{font-size:.75rem;font-weight:700;display:flex;align-items:center;gap:5px}
+    .severity-badge{
+      font-size:.6rem;font-weight:700;text-transform:uppercase;padding:2px 7px;
+      border-radius:20px;letter-spacing:.05em;
+    }
+    .severity-badge.critical{background:#3d0a0a;color:var(--critical)}
+    .severity-badge.high{background:#2d1500;color:var(--high)}
+    .severity-badge.moderate{background:#2d2000;color:var(--moderate)}
+    .severity-badge.low{background:#0d2818;color:var(--low)}
+    .alert-msg{font-size:.78rem;color:var(--text2);line-height:1.4}
+    .alert-meta{font-size:.68rem;color:var(--text3);display:flex;justify-content:space-between}
+    .btn-ack{
+      background:none;border:1px solid var(--border);color:var(--text2);
+      font-size:.65rem;padding:2px 7px;border-radius:4px;cursor:pointer;
+      transition:background .15s;white-space:nowrap;
+    }
+    .btn-ack:hover{background:var(--bg)}
+
+    /* ── Prediction cards ── */
+    .prediction-card{
+      background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);
+      padding:12px 14px;display:flex;flex-direction:column;gap:8px;
+      animation:slide-in .3s ease;
+    }
+    @keyframes slide-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+    .prediction-card.critical{border-left:3px solid var(--critical);animation:slide-in .3s ease,pulse-card 2s infinite}
+    .prediction-card.high{border-left:3px solid var(--high)}
+    .prediction-card.moderate{border-left:3px solid var(--moderate)}
+    @keyframes pulse-card{0%,100%{box-shadow:none}50%{box-shadow:0 0 12px rgba(248,81,73,.3)}}
+    .pred-header{display:flex;align-items:center;justify-content:space-between}
+    .pred-type{font-size:.85rem;font-weight:700;display:flex;align-items:center;gap:6px}
+    .pred-location{font-size:.75rem;color:var(--text2);display:flex;align-items:center;gap:4px}
+    .pred-actions{font-size:.72rem;color:var(--text2);line-height:1.5}
+    .pred-actions strong{color:var(--text);display:block;margin-bottom:2px}
+    .pred-coord{
+      background:var(--bg2);border-radius:6px;padding:8px 10px;
+      font-size:.72rem;color:var(--text2);display:flex;flex-direction:column;gap:3px;
+    }
+    .pred-coord strong{color:var(--blue)}
+    .confidence-bar{height:4px;background:var(--border);border-radius:2px;overflow:hidden;margin-top:2px}
+    .confidence-fill{height:100%;border-radius:2px;background:var(--green);transition:width .5s}
+
+    /* ── Rescue teams ── */
+    .team-item{
+      background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);
+      padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+    }
+    .team-name{font-size:.8rem;font-weight:600}
+    .team-type{font-size:.68rem;color:var(--text2)}
+    .team-status{
+      font-size:.65rem;font-weight:700;padding:2px 8px;border-radius:20px;
+      text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;
+    }
+    .team-status.available{background:#0d2818;color:var(--green)}
+    .team-status.assigned{background:#2d1500;color:var(--orange)}
+
+    /* ── Map area ── */
+    .map-area{flex:1;display:flex;flex-direction:column;overflow:hidden}
+    #map{flex:1;background:#0d1117}
+    .map-legend{
+      background:var(--bg2);border-top:1px solid var(--border);
+      padding:8px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+      flex-shrink:0;
+    }
+    .legend-item{display:flex;align-items:center;gap:5px;font-size:.72rem;color:var(--text2)}
+    .legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+    .legend-line{width:20px;height:3px;border-radius:2px;flex-shrink:0}
+
+    /* ── Right panel ── */
+    .right-panel{
+      width:280px;flex-shrink:0;background:var(--bg2);border-left:1px solid var(--border);
+      display:flex;flex-direction:column;overflow:hidden;padding:12px;gap:12px;
+    }
+    .chart-container{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:12px}
+    .chart-title{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text2);margin-bottom:8px}
+    canvas{max-height:160px}
+
+    /* ── Notification toast ── */
+    #notif-container{position:fixed;bottom:20px;right:20px;z-index:500;display:flex;flex-direction:column;gap:8px;max-width:320px}
+    .notif{
+      background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);
+      padding:10px 14px;font-size:.78rem;box-shadow:var(--shadow);
+      animation:notif-in .3s ease;display:flex;flex-direction:column;gap:4px;
+    }
+    @keyframes notif-in{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+    .notif.critical{border-left:3px solid var(--critical)}
+    .notif.high{border-left:3px solid var(--high)}
+    .notif.moderate{border-left:3px solid var(--moderate)}
+    .notif-title{font-weight:700;font-size:.8rem}
+    .notif-body{color:var(--text2)}
+
+    /* ── Env readings ── */
+    .env-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+    .env-card{
+      background:var(--bg3);border:1px solid var(--border);border-radius:6px;
+      padding:8px 10px;
+    }
+    .env-loc{font-size:.65rem;font-weight:700;color:var(--text2);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .env-metrics{display:flex;flex-direction:column;gap:2px}
+    .env-metric{font-size:.68rem;color:var(--text3);display:flex;justify-content:space-between}
+    .env-metric span{color:var(--text);font-weight:600}
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar{width:4px}
+    ::-webkit-scrollbar-track{background:transparent}
+    ::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+    /* ── Responsive ── */
+    @media(max-width:900px){
+      .right-panel{display:none}
+      .sidebar{width:280px}
+    }
+    @media(max-width:600px){
+      .sidebar{width:100%;position:absolute;bottom:0;left:0;right:0;height:50%;z-index:50;border-right:none;border-top:1px solid var(--border)}
+      .map-area{height:50%}
+      .app-body{flex-direction:column}
+    }
+  </style>
 </head>
 <body>
-  <h1>Hello Hackathon 🚀</h1>
+<!-- Alert Banner -->
+<div id="alert-banner" role="alert" aria-live="assertive"></div>
+
+<!-- Header -->
+<header>
+  <div class="brand">
+    <span class="brand-icon">🚨</span>
+    <span>AI Predictive Disaster Platform</span>
+  </div>
+  <div class="header-right">
+    <span id="mode-badge" class="mode-badge mock">MOCK MODE</span>
+    <span id="cycle-counter">Cycle: 0</span>
+    <button class="btn-refresh" onclick="refreshAll()">↻ Refresh</button>
+  </div>
+</header>
+
+<!-- App Body -->
+<div class="app-body">
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-tabs">
+      <button class="tab-btn active" onclick="switchTab('alerts')">🔔 Alerts</button>
+      <button class="tab-btn" onclick="switchTab('predictions')">🤖 Predictions</button>
+      <button class="tab-btn" onclick="switchTab('teams')">🚒 Teams</button>
+      <button class="tab-btn" onclick="switchTab('env')">🌡 Env</button>
+    </div>
+
+    <!-- Alerts Tab -->
+    <div id="tab-alerts" class="tab-panel active">
+      <div class="stats-grid">
+        <div class="stat-card critical"><span class="stat-label">Critical</span><span class="stat-value" id="s-critical">0</span></div>
+        <div class="stat-card high"><span class="stat-label">High</span><span class="stat-value" id="s-high">0</span></div>
+        <div class="stat-card moderate"><span class="stat-label">Moderate</span><span class="stat-value" id="s-moderate">0</span></div>
+        <div class="stat-card blue"><span class="stat-label">Active Alerts</span><span class="stat-value" id="s-alerts">0</span></div>
+        <div class="stat-card purple"><span class="stat-label">Teams Assigned</span><span class="stat-value" id="s-teams">0</span></div>
+        <div class="stat-card low"><span class="stat-label">Teams Available</span><span class="stat-value" id="s-avail">0</span></div>
+      </div>
+      <div class="section-title"><span class="dot"></span>Live Alert Feed</div>
+      <div id="alert-feed"></div>
+    </div>
+
+    <!-- Predictions Tab -->
+    <div id="tab-predictions" class="tab-panel">
+      <div class="section-title"><span class="dot"></span>AI Disaster Predictions</div>
+      <div id="predictions-feed"></div>
+    </div>
+
+    <!-- Teams Tab -->
+    <div id="tab-teams" class="tab-panel">
+      <div class="section-title"><span class="dot"></span>Rescue Teams</div>
+      <div id="teams-feed"></div>
+    </div>
+
+    <!-- Env Tab -->
+    <div id="tab-env" class="tab-panel">
+      <div class="section-title"><span class="dot"></span>Environmental Readings</div>
+      <div class="env-grid" id="env-feed"></div>
+    </div>
+  </div>
+
+  <!-- Map -->
+  <div class="map-area">
+    <div id="map"></div>
+    <div class="map-legend">
+      <span style="font-size:.72rem;font-weight:700;color:var(--text2);margin-right:4px">LEGEND:</span>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--critical)"></div>Critical</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--high)"></div>High</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--moderate)"></div>Moderate</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#1f6feb"></div>Rescue Team</div>
+      <div class="legend-item"><span style="font-size:12px">🏥</span>Hospital</div>
+      <div class="legend-item"><span style="font-size:12px">🏫</span>School</div>
+      <div class="legend-item"><span style="font-size:12px">⛺</span>Relief Camp</div>
+      <div class="legend-item"><span style="font-size:12px">🏠</span>Shelter</div>
+      <div class="legend-item"><div class="legend-line" style="background:var(--orange)"></div>Evac Route</div>
+    </div>
+  </div>
+
+  <!-- Right Panel -->
+  <div class="right-panel">
+    <div class="chart-container">
+      <div class="chart-title">📊 Events by Type</div>
+      <div id="analytics-summary"></div>
+      <div style="position:relative;height:130px">
+        <canvas id="type-chart"></canvas>
+      </div>
+    </div>
+    <div class="chart-container">
+      <div class="chart-title">⚡ Severity Distribution</div>
+      <div id="severity-summary"></div>
+      <div style="position:relative;height:150px">
+        <canvas id="severity-chart"></canvas>
+      </div>
+      <div id="severity-legend" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div>
+    </div>
+    <div class="chart-container" style="flex:1;overflow-y:auto">
+      <div class="chart-title">🏥 Safe Zones</div>
+      <div id="safe-zones-list" style="display:flex;flex-direction:column;gap:6px;margin-top:4px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Notification container -->
+<div id="notif-container"></div>
+<script>
+// ── State ──────────────────────────────────────────────────────────────────
+let map, typeChart, severityChart;
+let mapLayers = { events: [], teams: [], safeZones: [], routes: [] };
+let knownAlertIds = new Set();
+let refreshTimer;
+
+const SEVERITY_COLORS = { critical:'#f85149', high:'#f0883e', moderate:'#d29922', low:'#3fb950' };
+const TYPE_ICONS = { Flood:'🌊', Cyclone:'🌀', Wildfire:'🔥', Earthquake:'🌍' };
+const TYPE_COLORS = { Flood:'#58a6ff', Cyclone:'#bc8cff', Wildfire:'#f0883e', Earthquake:'#d29922' };
+
+// ── Map init ───────────────────────────────────────────────────────────────
+function initMap() {
+  map = L.map('map', { zoomControl: true, attributionControl: false }).setView([20, 78], 5);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 18,
+    attribution: '© OpenStreetMap'
+  }).addTo(map);
+  L.control.attribution({ prefix: false }).addTo(map);
+}
+
+// ── Chart init ─────────────────────────────────────────────────────────────
+function initCharts() {
+  const ALL_TYPES   = ['Flood', 'Cyclone', 'Wildfire', 'Earthquake', 'Landslide'];
+  const ALL_COLORS  = ['#58a6ff', '#bc8cff', '#f0883e', '#d29922', '#3fb950'];
+
+  // ── Events by Type — horizontal bar chart ─────────────────────────────
+  typeChart = new Chart(document.getElementById('type-chart'), {
+    type: 'bar',
+    data: {
+      labels: ALL_TYPES,
+      datasets: [{
+        label: 'Events',
+        data: [0, 0, 0, 0, 0],
+        backgroundColor: ALL_COLORS,
+        borderRadius: 4,
+        borderWidth: 0,
+        barThickness: 14,
+      }]
+    },
+    options: {
+      indexAxis: 'y',          // horizontal bars
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: {
+        duration: 600,
+        easing: 'easeInOutQuart',
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => ` ${ctx.parsed.x} active event${ctx.parsed.x !== 1 ? 's' : ''}`,
+          },
+          backgroundColor: '#21262d',
+          borderColor: '#30363d',
+          borderWidth: 1,
+          titleColor: '#e6edf3',
+          bodyColor: '#8b949e',
+        },
+      },
+      scales: {
+        x: {
+          ticks: { color: '#8b949e', font: { size: 9 }, stepSize: 1 },
+          grid: { color: '#21262d' },
+          beginAtZero: true,
+          suggestedMax: 3,
+        },
+        y: {
+          ticks: {
+            color: '#e6edf3',
+            font: { size: 10, weight: '600' },
+            callback: (val, idx) => `${['🌊','🌀','🔥','🌍','⛰'][idx]} ${ALL_TYPES[idx]}`,
+          },
+          grid: { display: false },
+        },
+      },
+    },
+  });
+
+  // ── Severity Distribution — doughnut chart ────────────────────────────
+  severityChart = new Chart(document.getElementById('severity-chart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Critical', 'High', 'Moderate', 'Low'],
+      datasets: [{
+        data: [0, 0, 0, 0],
+        backgroundColor: ['#f85149', '#f0883e', '#d29922', '#3fb950'],
+        hoverBackgroundColor: ['#ff6b6b', '#ffaa5e', '#f0b429', '#56d364'],
+        borderColor: '#161b22',
+        borderWidth: 3,
+        hoverOffset: 8,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '62%',
+      animation: {
+        animateRotate: true,
+        animateScale: false,
+        duration: 700,
+        easing: 'easeInOutCubic',
+      },
+      plugins: {
+        legend: { display: false },   // we render our own legend below
+        tooltip: {
+          backgroundColor: '#21262d',
+          borderColor: '#30363d',
+          borderWidth: 1,
+          titleColor: '#e6edf3',
+          bodyColor: '#8b949e',
+          callbacks: {
+            label: ctx => {
+              const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+              const pct   = total > 0 ? Math.round(ctx.parsed / total * 100) : 0;
+              return ` ${ctx.parsed} event${ctx.parsed !== 1 ? 's' : ''} (${pct}%)`;
+            },
+          },
+        },
+      },
+    },
+  });
+}
+
+// ── API helpers ────────────────────────────────────────────────────────────
+async function apiFetch(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+
+// ── Refresh all data ───────────────────────────────────────────────────────
+async function refreshAll() {
+  try {
+    const [stats, alerts, predictions, mapData, mockStatus] = await Promise.all([
+      apiFetch('/api/stats'),
+      apiFetch('/api/alerts'),
+      apiFetch('/api/predictions'),
+      apiFetch('/api/map-data'),
+      apiFetch('/api/mock/status'),
+    ]);
+
+    updateStats(stats);
+    updateAlertBanner(predictions);
+    renderAlertFeed(alerts);
+    renderPredictions(predictions);
+    renderTeams(mapData.rescueTeams);
+    renderEnvReadings();
+    updateMap(mapData);
+    updateCharts(stats, predictions);
+    renderSafeZones(mapData.safeZones);
+    updateModeBadge(mockStatus);
+    document.getElementById('cycle-counter').textContent = 'Cycle: ' + stats.ingestionCycle;
+
+    // Show notifications for new alerts
+    const newAlerts = alerts.filter(a => !knownAlertIds.has(a.id) && !a.acknowledged);
+    newAlerts.slice(0, 3).forEach(a => showNotification(a));
+    newAlerts.forEach(a => knownAlertIds.add(a.id));
+  } catch (e) {
+    console.error('Refresh failed:', e);
+  }
+}
+
+// ── Stats ──────────────────────────────────────────────────────────────────
+function updateStats(s) {
+  document.getElementById('s-critical').textContent = s.bySeverity.critical;
+  document.getElementById('s-high').textContent     = s.bySeverity.high;
+  document.getElementById('s-moderate').textContent = s.bySeverity.moderate;
+  document.getElementById('s-alerts').textContent   = s.activeAlerts;
+  document.getElementById('s-teams').textContent    = s.assignedTeams;
+  document.getElementById('s-avail').textContent    = s.availableTeams;
+}
+
+// ── Alert Banner ───────────────────────────────────────────────────────────
+function updateAlertBanner(predictions) {
+  const banner = document.getElementById('alert-banner');
+  if (!predictions.length) {
+    banner.className = 'show all-clear';
+    banner.textContent = '✅ ALL CLEAR — No active disaster threats detected';
+    return;
+  }
+  const top = predictions[0];
+  const loc = top.location;
+  if (top.severity === 'critical') {
+    banner.className = 'show critical';
+    banner.textContent = `🚨 CRITICAL RISK — ${top.type.toUpperCase()} at ${loc} | EVACUATION REQUIRED`;
+  } else if (top.severity === 'high') {
+    banner.className = 'show high';
+    banner.textContent = `⚠️ HIGH RISK — ${top.type} Warning at ${loc} | Rescue teams dispatched`;
+  } else if (top.severity === 'moderate') {
+    banner.className = 'show moderate';
+    banner.textContent = `⚠️ MODERATE RISK — ${top.type} risk detected at ${loc} | Monitor situation`;
+  } else {
+    banner.className = 'show all-clear';
+    banner.textContent = '✅ LOW RISK — Situation under monitoring';
+  }
+  banner.classList.add('show');
+}
+
+// ── Alert Feed ─────────────────────────────────────────────────────────────
+function renderAlertFeed(alerts) {
+  const feed = document.getElementById('alert-feed');
+  const recent = alerts.slice(0, 12);
+  if (!recent.length) {
+    feed.innerHTML = '<div style="color:var(--text3);font-size:.8rem;text-align:center;padding:20px">No alerts yet — monitoring active</div>';
+    return;
+  }
+  feed.innerHTML = recent.map(a => {
+    const isCitizen = a.type === 'citizen';
+    const isRescue  = a.type === 'rescue';
+    const sevColor  = SEVERITY_COLORS[a.severity] || '#8b949e';
+
+    // Citizen-specific expanded fields
+    const citizenExtra = isCitizen ? `
+      ${a.safetyPrecautions?.length ? `
+        <div style="margin-top:4px">
+          <div style="font-size:.62rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px">🛡 Safety Precautions</div>
+          ${a.safetyPrecautions.slice(0,3).map(p => `<div style="font-size:.68rem;color:var(--text2);padding-left:8px">• ${escHtml(p)}</div>`).join('')}
+        </div>` : ''}
+      ${a.evacuationInstructions ? `
+        <div style="background:rgba(63,185,80,.08);border:1px solid rgba(63,185,80,.2);border-radius:4px;padding:5px 8px;margin-top:4px;font-size:.68rem;color:#7ee787;line-height:1.4">
+          🚶 ${escHtml(a.evacuationInstructions)}
+        </div>` : ''}
+      ${a.nearbySafeZones?.length ? `
+        <div style="margin-top:4px">
+          <div style="font-size:.62rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px">🏥 Nearest Safe Zones</div>
+          ${a.nearbySafeZones.slice(0,3).map(sz => `
+            <div style="font-size:.68rem;color:var(--text2);display:flex;align-items:center;gap:4px;padding:2px 0">
+              <span>${sz.icon || '📍'}</span>
+              <span>${escHtml(sz.name)}</span>
+              <span style="color:var(--text3);margin-left:auto">${sz.type} · ${sz.capacity?.toLocaleString()}</span>
+            </div>`).join('')}
+        </div>` : ''}
+      ${a.emergencyHelpline ? `
+        <div style="background:rgba(88,166,255,.08);border:1px solid rgba(88,166,255,.2);border-radius:4px;padding:5px 8px;margin-top:4px;font-size:.68rem;color:#79c0ff">
+          ${escHtml(a.emergencyHelpline)}
+        </div>` : ''}
+      ${a.notificationsSent ? `
+        <div style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap">
+          <span style="font-size:.6rem;background:#0d2818;color:var(--green);border:1px solid var(--green);padding:2px 6px;border-radius:10px">📱 SMS: ${a.notificationsSent.sms?.recipients?.toLocaleString()}</span>
+          <span style="font-size:.6rem;background:#1a1a2e;color:var(--blue);border:1px solid var(--blue);padding:2px 6px;border-radius:10px">📧 Email: ${a.notificationsSent.email?.recipients?.toLocaleString()}</span>
+          <span style="font-size:.6rem;background:#2d1500;color:var(--orange);border:1px solid var(--orange);padding:2px 6px;border-radius:10px">🔔 Push: ${a.notificationsSent.push?.recipients?.toLocaleString()}</span>
+        </div>` : ''}
+    ` : '';
+
+    // Rescue-specific expanded fields
+    const rescueExtra = isRescue ? `
+      ${a.assignedTeam ? `
+        <div style="background:rgba(188,140,255,.08);border:1px solid rgba(188,140,255,.2);border-radius:4px;padding:6px 8px;margin-top:4px">
+          <div style="font-size:.62rem;font-weight:700;color:#bc8cff;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">🚒 Rescue Assignment</div>
+          <div style="font-size:.7rem;color:var(--text2)">Team: <strong style="color:var(--text)">${escHtml(a.assignedTeam)}</strong></div>
+          <div style="font-size:.7rem;color:var(--text2)">ETA: <strong style="color:var(--orange)">${a.responseTimeMin} min</strong></div>
+          <div style="font-size:.7rem;color:var(--text2)">Route: <strong style="color:var(--text)">${escHtml(a.safestRoute || 'Primary route')}</strong></div>
+          <div style="font-size:.7rem;color:var(--text2)">Affected: <strong style="color:var(--text)">${escHtml(a.estimatedAffectedPopulation || 'Unknown')}</strong></div>
+        </div>` : ''}
+      ${a.nearestShelters ? `
+        <div style="font-size:.68rem;color:var(--text2);margin-top:3px">🏥 Shelters: ${escHtml(a.nearestShelters)}</div>` : ''}
+      ${a.emergencyActionPlan?.length ? `
+        <div style="margin-top:4px">
+          <div style="font-size:.62rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px">📋 Action Plan</div>
+          ${a.emergencyActionPlan.slice(0,3).map((step, i) => `
+            <div style="font-size:.67rem;color:var(--text2);display:flex;gap:5px;padding:1px 0">
+              <span style="color:var(--blue);font-weight:700;flex-shrink:0">${i+1}.</span>
+              <span>${escHtml(step)}</span>
+            </div>`).join('')}
+        </div>` : ''}
+    ` : '';
+
+    return `
+    <div class="alert-item ${a.severity} ${a.acknowledged ? 'acknowledged' : ''}" id="alert-${a.id}">
+      <div class="alert-header">
+        <div class="alert-type">
+          ${TYPE_ICONS[a.disasterType] || '⚠️'} ${a.disasterType}
+          <span style="font-size:.65rem;background:${isRescue ? 'rgba(188,140,255,.15)' : 'rgba(88,166,255,.15)'};color:${isRescue ? '#bc8cff' : '#58a6ff'};padding:1px 6px;border-radius:8px;margin-left:2px">${isRescue ? '🚒 RESCUE' : '👥 CITIZEN'}</span>
+        </div>
+        <span class="severity-badge ${a.severity}">${a.severity}</span>
+      </div>
+      <div class="alert-msg">${escHtml(a.message)}</div>
+      <div class="alert-meta">
+        <span>📍 ${escHtml(a.location)}</span>
+        <span>${timeAgo(a.createdAt)}</span>
+      </div>
+      ${citizenExtra}${rescueExtra}
+      <div style="margin-top:4px">
+        ${!a.acknowledged
+          ? `<button class="btn-ack" onclick="ackAlert('${a.id}')">✓ Acknowledge</button>`
+          : '<span style="font-size:.62rem;color:var(--text3)">✓ Acknowledged</span>'}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function ackAlert(id) {
+  try {
+    await fetch('/api/alerts/' + id, { method: 'PATCH' });
+    refreshAll();
+  } catch(e) { console.error(e); }
+}
+
+// ── Predictions ────────────────────────────────────────────────────────────
+function renderPredictions(predictions) {
+  const feed = document.getElementById('predictions-feed');
+  if (!predictions.length) {
+    feed.innerHTML = '<div style="color:var(--text3);font-size:.8rem;text-align:center;padding:20px">No active predictions — monitoring all locations</div>';
+    return;
+  }
+  feed.innerHTML = predictions.map(p => {
+    const riskScore = p.riskScore || Math.round(p.confidence * 100);
+    const riskColor = SEVERITY_COLORS[p.severity] || '#8b949e';
+    const impact = p.estimatedImpact || {};
+    return `
+    <div class="prediction-card ${p.severity}">
+      <div class="pred-header">
+        <div class="pred-type">${TYPE_ICONS[p.type] || '⚠️'} ${p.type}</div>
+        <span class="severity-badge ${p.severity}">${p.severity.toUpperCase()}</span>
+      </div>
+      <div class="pred-location">📍 ${escHtml(p.location)}</div>
+
+      <!-- Risk Score -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:2px">
+        <span style="font-size:.65rem;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:.05em">Risk Score</span>
+        <span style="font-size:.85rem;font-weight:800;color:${riskColor}">${riskScore}%</span>
+      </div>
+      <div style="height:6px;background:var(--border);border-radius:3px;overflow:hidden">
+        <div style="height:100%;width:${riskScore}%;background:${riskColor};border-radius:3px;transition:width .6s ease"></div>
+      </div>
+
+      <!-- AI Confidence -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px">
+        <span style="font-size:.65rem;color:var(--text3)">AI Confidence</span>
+        <span style="font-size:.72rem;color:var(--text2);font-weight:600">${Math.round(p.confidence*100)}% · ${p.source}</span>
+      </div>
+      <div style="height:4px;background:var(--border);border-radius:2px;overflow:hidden">
+        <div style="height:100%;width:${Math.round(p.confidence*100)}%;background:var(--green);border-radius:2px;transition:width .6s ease"></div>
+      </div>
+
+      <!-- Alert Message -->
+      ${p.alertMessage ? `<div style="background:rgba(248,81,73,.08);border:1px solid rgba(248,81,73,.2);border-radius:5px;padding:7px 9px;font-size:.72rem;color:var(--text2);line-height:1.45;margin-top:2px">${escHtml(p.alertMessage)}</div>` : ''}
+
+      <!-- Estimated Impact -->
+      ${impact.affectedKm2 ? `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:2px">
+        <div style="background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:5px 8px">
+          <div style="font-size:.6rem;color:var(--text3);text-transform:uppercase;letter-spacing:.05em">Affected Area</div>
+          <div style="font-size:.72rem;font-weight:700;color:var(--text)">${impact.affectedKm2} km²</div>
+        </div>
+        <div style="background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:5px 8px">
+          <div style="font-size:.6rem;color:var(--text3);text-transform:uppercase;letter-spacing:.05em">Population at Risk</div>
+          <div style="font-size:.72rem;font-weight:700;color:var(--text)">${impact.populationAtRisk}</div>
+        </div>
+        <div style="background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:5px 8px;grid-column:1/-1">
+          <div style="font-size:.6rem;color:var(--text3);text-transform:uppercase;letter-spacing:.05em">Infrastructure Risk</div>
+          <div style="font-size:.72rem;font-weight:700;color:${riskColor}">${impact.infrastructureRisk}</div>
+        </div>
+      </div>` : ''}
+
+      <!-- Rescue Coordination -->
+      ${p.coordination ? `
+      <div class="pred-coord">
+        <strong>🚒 ${escHtml(p.coordination.teamName)}</strong>
+        <span>ETA: ${p.coordination.responseTimeMin} min · ${p.coordination.distanceKm} km away</span>
+        ${p.coordination.safeZone ? `<span>🏥 Safe zone: ${escHtml(p.coordination.safeZone.name)}</span>` : ''}
+      </div>` : ''}
+
+      <!-- Evacuation Recommendation -->
+      ${p.evacuationRecommendation ? `
+      <div style="background:rgba(63,185,80,.08);border:1px solid rgba(63,185,80,.2);border-radius:5px;padding:7px 9px;font-size:.7rem;color:#7ee787;line-height:1.45">
+        🚶 ${escHtml(p.evacuationRecommendation)}
+      </div>` : ''}
+
+      <!-- Top Actions -->
+      <div class="pred-actions"><strong>Response Actions:</strong>${p.actions.slice(0,2).map(a => `<div>• ${escHtml(a)}</div>`).join('')}</div>
+
+      <div style="font-size:.62rem;color:var(--text3);text-align:right">Onset: ${new Date(p.predictedOnset).toLocaleTimeString()}</div>
+    </div>`;
+  }).join('');
+}
+
+// ── Teams ──────────────────────────────────────────────────────────────────
+function renderTeams(teams) {
+  const feed = document.getElementById('teams-feed');
+  feed.innerHTML = teams.map(t => `
+    <div class="team-item">
+      <div>
+        <div class="team-name">${escHtml(t.name)}</div>
+        <div class="team-type">${t.type.toUpperCase()}</div>
+      </div>
+      <span class="team-status ${t.status}">${t.status}</span>
+    </div>
+  `).join('');
+}
+
+// ── Env readings ───────────────────────────────────────────────────────────
+async function renderEnvReadings() {
+  try {
+    const readings = await apiFetch('/api/environment/latest');
+    const feed = document.getElementById('env-feed');
+    feed.innerHTML = readings.map(r => `
+      <div class="env-card">
+        <div class="env-loc" title="${escHtml(r.location)}">${escHtml(r.location)}</div>
+        <div class="env-metrics">
+          <div class="env-metric">🌧 Rain <span>${r.rainfall.toFixed(1)} mm/hr</span></div>
+          <div class="env-metric">💧 Humidity <span>${(r.humidity||0).toFixed(1)}%</span></div>
+          <div class="env-metric">🌡 Temp <span>${r.temperature.toFixed(1)}°C</span></div>
+          <div class="env-metric">💨 Wind <span>${r.windSpeed.toFixed(1)} km/h</span></div>
+          <div class="env-metric">🌍 Seismic <span>${r.seismicActivity.toFixed(1)}</span></div>
+          ${r.stormAlert ? '<div class="env-metric" style="color:var(--orange)">⚡ Storm Alert Active</div>' : ''}
+        </div>
+      </div>
+    `).join('');
+  } catch(e) { console.error('Env readings failed:', e); }
+}
+
+// ── Map update ─────────────────────────────────────────────────────────────
+function updateMap(data) {
+  // Clear old layers
+  mapLayers.events.forEach(l => map.removeLayer(l));
+  mapLayers.teams.forEach(l => map.removeLayer(l));
+  mapLayers.safeZones.forEach(l => map.removeLayer(l));
+  mapLayers.routes.forEach(l => map.removeLayer(l));
+  mapLayers = { events: [], teams: [], safeZones: [], routes: [] };
+
+  // Evacuation routes
+  data.evacuationRoutes.forEach(route => {
+    if (route.waypoints && route.waypoints.length > 1) {
+      const line = L.polyline(route.waypoints, {
+        color: '#f0883e', weight: 3, opacity: 0.7, dashArray: '8,6'
+      }).addTo(map);
+      line.bindPopup(`<b>🛣 ${route.name}</b><br>Distance: ${route.distanceKm} km<br>Hazard: ${route.hazardLevel}`);
+      mapLayers.routes.push(line);
+    }
+  });
+
+  // Safe zones — type-specific icons and colors
+  const SZ_STYLE = {
+    hospital:  { color: '#f85149', icon: '🏥', label: 'Hospital' },
+    school:    { color: '#58a6ff', icon: '🏫', label: 'School' },
+    relief:    { color: '#f0883e', icon: '⛺', label: 'Relief Camp' },
+    community: { color: '#3fb950', icon: '🏠', label: 'Community Shelter' },
+    shelter:   { color: '#3fb950', icon: '🏠', label: 'Shelter' },
+  };
+  data.safeZones.forEach(sz => {
+    const style = SZ_STYLE[sz.type] || SZ_STYLE.shelter;
+    const circle = L.circle([sz.lat, sz.lng], {
+      radius: 1200, color: style.color, fillColor: style.color, fillOpacity: 0.12, weight: 2
+    }).addTo(map);
+    const marker = L.marker([sz.lat, sz.lng], {
+      icon: L.divIcon({ className: '', html: `<div style="font-size:16px;filter:drop-shadow(0 0 4px ${style.color})">${sz.icon || style.icon}</div>`, iconSize: [22,22], iconAnchor: [11,11] })
+    }).addTo(map);
+    const popup = `<b>${sz.icon || style.icon} ${sz.name}</b><br>Type: ${style.label}<br>Capacity: ${sz.capacity.toLocaleString()}`;
+    circle.bindPopup(popup);
+    marker.bindPopup(popup);
+    mapLayers.safeZones.push(circle, marker);
+  });
+
+  // Rescue teams
+  data.rescueTeams.forEach(team => {
+    const color = team.status === 'available' ? '#3fb950' : '#f0883e';
+    const marker = L.marker([team.lat, team.lng], {
+      icon: L.divIcon({ className: '', html: `<div style="font-size:18px;filter:drop-shadow(0 0 4px ${color})">🚒</div>`, iconSize: [24,24], iconAnchor: [12,12] })
+    }).addTo(map);
+    marker.bindPopup(`<b>${team.name}</b><br>Type: ${team.type}<br>Status: <b style="color:${color}">${team.status}</b>`);
+    mapLayers.teams.push(marker);
+  });
+
+  // Disaster events
+  data.events.forEach(event => {
+    const color = SEVERITY_COLORS[event.severity] || '#8b949e';
+    const radius = event.severity === 'critical' ? 40000 : event.severity === 'high' ? 28000 : 18000;
+    const circle = L.circle([event.lat, event.lng], {
+      radius, color, fillColor: color, fillOpacity: 0.18, weight: 2
+    }).addTo(map);
+    const icon = TYPE_ICONS[event.type] || '⚠️';
+    const marker = L.marker([event.lat, event.lng], {
+      icon: L.divIcon({ className: '', html: `<div style="font-size:22px;filter:drop-shadow(0 0 6px ${color})">${icon}</div>`, iconSize: [28,28], iconAnchor: [14,14] })
+    }).addTo(map);
+    const popup = `
+      <b>${icon} ${event.type}</b><br>
+      Severity: <b style="color:${color}">${event.severity.toUpperCase()}</b><br>
+      Location: ${event.location}<br>
+      Confidence: ${Math.round(event.confidence*100)}%<br>
+      Onset: ${new Date(event.predictedOnset).toLocaleTimeString()}<br>
+      ${event.coordination ? `Team: ${event.coordination.teamName}<br>ETA: ${event.coordination.responseTimeMin} min` : 'No team assigned'}
+    `;
+    circle.bindPopup(popup);
+    marker.bindPopup(popup);
+    mapLayers.events.push(circle, marker);
+  });
+}
+
+// ── Charts ─────────────────────────────────────────────────────────────────
+// Track previous severity counts for trend detection
+let _prevSeverity = { critical: 0, high: 0, moderate: 0, low: 0 };
+
+function updateCharts(stats, predictions) {
+  // All disaster types — always show all 5 even if count is 0
+  const ALL_TYPES = ['Flood', 'Cyclone', 'Wildfire', 'Earthquake', 'Landslide'];
+
+  // Build counts for every type (0 if not present in stats)
+  const typeCounts = {};
+  ALL_TYPES.forEach(t => typeCounts[t] = stats.byType[t] || 0);
+
+  // Update horizontal bar chart data (all 5 types always visible)
+  typeChart.data.datasets[0].data = ALL_TYPES.map(t => typeCounts[t]);
+  typeChart.update('active');
+
+  // Severity counts
+  const sev = {
+    critical: stats.bySeverity.critical || 0,
+    high:     stats.bySeverity.high     || 0,
+    moderate: stats.bySeverity.moderate || 0,
+    low:      stats.bySeverity.low      || 0,
+  };
+
+  // Determine risk trend vs previous cycle
+  const prevTotal = _prevSeverity.critical + _prevSeverity.high + _prevSeverity.moderate + _prevSeverity.low;
+  const currTotal = sev.critical + sev.high + sev.moderate + sev.low;
+  const prevScore = _prevSeverity.critical * 3 + _prevSeverity.high * 2 + _prevSeverity.moderate;
+  const currScore = sev.critical * 3 + sev.high * 2 + sev.moderate;
+  let trend = 'stable';
+  if (currScore > prevScore)      trend = 'rising';
+  else if (currScore < prevScore) trend = 'falling';
+  _prevSeverity = { ...sev };
+
+  // Update doughnut chart
+  severityChart.data.datasets[0].data = [sev.critical, sev.high, sev.moderate, sev.low];
+  severityChart.update('active');
+
+  // Render custom legend + summary
+  renderSeverityLegend(sev);
+  updateSeveritySummary(sev, trend);
+
+  // Update analytics summary panel (Events by Type section)
+  updateAnalyticsSummary(stats, typeCounts, ALL_TYPES);
+}
+
+// ── Severity legend ────────────────────────────────────────────────────────
+function renderSeverityLegend(sev) {
+  const el = document.getElementById('severity-legend');
+  if (!el) return;
+  const total = sev.critical + sev.high + sev.moderate + sev.low;
+  const items = [
+    { label: 'Critical', value: sev.critical, color: '#f85149' },
+    { label: 'High',     value: sev.high,     color: '#f0883e' },
+    { label: 'Moderate', value: sev.moderate, color: '#d29922' },
+    { label: 'Low',      value: sev.low,      color: '#3fb950' },
+  ];
+  el.innerHTML = items.map(i => {
+    const pct = total > 0 ? Math.round(i.value / total * 100) : 0;
+    return `
+      <div style="display:flex;align-items:center;gap:5px;flex:1;min-width:48%">
+        <div style="width:8px;height:8px;border-radius:50%;background:${i.color};flex-shrink:0"></div>
+        <span style="font-size:.65rem;color:var(--text2)">${i.label}</span>
+        <span style="font-size:.65rem;font-weight:700;color:${i.color};margin-left:auto">${i.value} <span style="color:var(--text3);font-weight:400">(${pct}%)</span></span>
+      </div>`;
+  }).join('');
+}
+
+// ── Severity summary ───────────────────────────────────────────────────────
+function updateSeveritySummary(sev, trend) {
+  const el = document.getElementById('severity-summary');
+  if (!el) return;
+
+  // Highest active severity
+  let highestSev = 'None';
+  let highestColor = 'var(--text3)';
+  if (sev.critical > 0)      { highestSev = 'Critical'; highestColor = '#f85149'; }
+  else if (sev.high > 0)     { highestSev = 'High';     highestColor = '#f0883e'; }
+  else if (sev.moderate > 0) { highestSev = 'Moderate'; highestColor = '#d29922'; }
+  else if (sev.low > 0)      { highestSev = 'Low';      highestColor = '#3fb950'; }
+
+  const trendIcon  = trend === 'rising' ? '📈' : trend === 'falling' ? '📉' : '➡️';
+  const trendColor = trend === 'rising' ? '#f85149' : trend === 'falling' ? '#3fb950' : '#8b949e';
+  const trendLabel = trend === 'rising' ? 'Escalating' : trend === 'falling' ? 'De-escalating' : 'Stable';
+
+  el.innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-bottom:8px">
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:6px 8px;text-align:center">
+        <div style="font-size:.58rem;color:var(--text3);text-transform:uppercase;letter-spacing:.05em">Critical</div>
+        <div style="font-size:1.3rem;font-weight:800;color:#f85149">${sev.critical}</div>
+      </div>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:6px 8px;text-align:center">
+        <div style="font-size:.58rem;color:var(--text3);text-transform:uppercase;letter-spacing:.05em">Highest</div>
+        <div style="font-size:.8rem;font-weight:700;color:${highestColor};line-height:1.6">${highestSev}</div>
+      </div>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:6px 8px;text-align:center">
+        <div style="font-size:.58rem;color:var(--text3);text-transform:uppercase;letter-spacing:.05em">Trend</div>
+        <div style="font-size:.75rem;font-weight:700;color:${trendColor};line-height:1.6">${trendIcon} ${trendLabel}</div>
+      </div>
+    </div>
+  `;
+}
+
+// ── Analytics summary ──────────────────────────────────────────────────────
+function updateAnalyticsSummary(stats, typeCounts, allTypes) {
+  const summaryEl = document.getElementById('analytics-summary');
+  if (!summaryEl) return;
+  
+  const totalEvents = stats.totalEvents || 0;
+  const criticalEvents = stats.bySeverity.critical || 0;
+  
+  // Find highest occurring type
+  let highestType = 'None';
+  let highestCount = 0;
+  allTypes.forEach(t => {
+    if (typeCounts[t] > highestCount) {
+      highestCount = typeCounts[t];
+      highestType = t;
+    }
+  });
+  
+  summaryEl.innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px">
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:6px 8px;text-align:center">
+        <div style="font-size:.6rem;color:var(--text3);text-transform:uppercase;letter-spacing:.05em">Total Events</div>
+        <div style="font-size:1.3rem;font-weight:800;color:var(--blue)">${totalEvents}</div>
+      </div>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:6px 8px;text-align:center">
+        <div style="font-size:.6rem;color:var(--text3);text-transform:uppercase;letter-spacing:.05em">Critical</div>
+        <div style="font-size:1.3rem;font-weight:800;color:var(--critical)">${criticalEvents}</div>
+      </div>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:6px 8px;text-align:center">
+        <div style="font-size:.6rem;color:var(--text3);text-transform:uppercase;letter-spacing:.05em">Top Type</div>
+        <div style="font-size:.85rem;font-weight:700;color:var(--text)">${TYPE_ICONS[highestType] || ''} ${highestType}</div>
+      </div>
+    </div>
+  `;
+}
+
+// ── Safe zones list ────────────────────────────────────────────────────────
+function renderSafeZones(zones) {
+  const list = document.getElementById('safe-zones-list');
+  const SZ_COLORS = { hospital: '#f85149', school: '#58a6ff', relief: '#f0883e', community: '#3fb950', shelter: '#3fb950' };
+  list.innerHTML = zones.map(z => {
+    const color = SZ_COLORS[z.type] || '#8b949e';
+    return `
+    <div style="background:var(--bg);border:1px solid var(--border);border-left:3px solid ${color};border-radius:6px;padding:7px 10px">
+      <div style="font-size:.75rem;font-weight:600">${z.icon || '📍'} ${z.name}</div>
+      <div style="font-size:.65rem;color:var(--text2);display:flex;justify-content:space-between;margin-top:2px">
+        <span style="color:${color};text-transform:capitalize">${z.type}</span>
+        <span>Cap: ${z.capacity.toLocaleString()}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── Notifications ──────────────────────────────────────────────────────────
+function showNotification(alert) {
+  const container = document.getElementById('notif-container');
+  const el = document.createElement('div');
+  el.className = `notif ${alert.severity}`;
+  const isRescue = alert.type === 'rescue';
+  el.innerHTML = `
+    <div class="notif-title">${TYPE_ICONS[alert.disasterType] || '⚠️'} ${alert.disasterType} ${alert.severity.toUpperCase()} ${isRescue ? '🚒' : '👥'}</div>
+    <div class="notif-body">📍 ${escHtml(alert.location)}</div>
+    ${isRescue && alert.assignedTeam ? `<div style="font-size:.7rem;color:#bc8cff">🚒 ${escHtml(alert.assignedTeam)} dispatched · ETA ${alert.responseTimeMin}min</div>` : ''}
+    ${!isRescue && alert.emergencyHelpline ? `<div style="font-size:.68rem;color:#79c0ff">${escHtml(alert.emergencyHelpline.substring(0,50))}</div>` : ''}
+  `;
+  container.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .5s'; setTimeout(() => el.remove(), 500); }, 6000);
+}
+
+// ── Mode badge ─────────────────────────────────────────────────────────────
+function updateModeBadge(status) {
+  const badge = document.getElementById('mode-badge');
+  if (status.mockMode) {
+    badge.textContent = 'MOCK MODE';
+    badge.className = 'mode-badge mock';
+  } else {
+    badge.textContent = 'LIVE';
+    badge.className = 'mode-badge';
+  }
+}
+
+// ── Tab switching ──────────────────────────────────────────────────────────
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach((b,i) => {
+    const tabs = ['alerts','predictions','teams','env'];
+    b.classList.toggle('active', tabs[i] === name);
+  });
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+// ── Utilities ──────────────────────────────────────────────────────────────
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function timeAgo(iso) {
+  const diff = Math.floor((Date.now() - new Date(iso)) / 1000);
+  if (diff < 60) return diff + 's ago';
+  if (diff < 3600) return Math.floor(diff/60) + 'm ago';
+  return Math.floor(diff/3600) + 'h ago';
+}
+
+// ── Init ───────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  initMap();
+  initCharts();
+  refreshAll();
+  // Auto-refresh every 30 seconds
+  refreshTimer = setInterval(refreshAll, 10000);
+});
+</script>
 </body>
 </html>
+
+

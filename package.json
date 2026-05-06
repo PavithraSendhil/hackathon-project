@@ -1,0 +1,19 @@
+{
+  "name": "disaster-management-platform",
+  "version": "1.0.0",
+  "description": "Disaster Management Coordination Platform",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js"
+  },
+  "dependencies": {
+    "@tensorflow-models/mobilenet": "^2.1.1",
+    "@tensorflow/tfjs": "^4.22.0",
+    "dotenv": "^17.4.2",
+    "express": "^4.18.2",
+    "multer": "^2.1.1",
+    "openai": "^6.36.0",
+    "sharp": "^0.34.5",
+    "uuid": "^9.0.0"
+  }
+}
