@@ -1,232 +1,236 @@
 ﻿<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Predictive Disaster Management Platform</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-  <style>
-    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-    :root{
-      --bg:#0d1117;--bg2:#161b22;--bg3:#21262d;--border:#30363d;
-      --text:#e6edf3;--text2:#8b949e;--text3:#6e7681;
-      --red:#f85149;--orange:#f0883e;--yellow:#d29922;--green:#3fb950;--blue:#58a6ff;--purple:#bc8cff;
-      --critical:#f85149;--high:#f0883e;--moderate:#d29922;--low:#3fb950;
-      --shadow:0 4px 24px rgba(0,0,0,.4);
-      --radius:8px;
-    }
-    html,body{height:100%;overflow:hidden}
-    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column}
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>AI Predictive Disaster Platform</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080c14;--bg2:#0d1421;--bg3:#111827;--bg4:#1a2235;
+  --glass:rgba(255,255,255,.04);--glass2:rgba(255,255,255,.07);
+  --border:rgba(255,255,255,.08);--border2:rgba(255,255,255,.14);
+  --text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;
+  --critical:#ef4444;--high:#f97316;--moderate:#eab308;--low:#22c55e;
+  --blue:#3b82f6;--purple:#a855f7;--cyan:#06b6d4;--pink:#ec4899;
+  --glow-red:0 0 20px rgba(239,68,68,.4);
+  --glow-orange:0 0 20px rgba(249,115,22,.3);
+  --glow-blue:0 0 20px rgba(59,130,246,.3);
+  --radius:12px;--radius-sm:8px;
+}
+html,body{height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text)}
 
-    /* ── Alert Banner ── */
-    #alert-banner{
-      padding:10px 20px;text-align:center;font-weight:700;font-size:.9rem;
-      letter-spacing:.05em;display:none;position:relative;z-index:200;
-      transition:background .4s,color .4s;
-    }
-    #alert-banner.show{display:block}
-    #alert-banner.all-clear{background:#0d2818;color:var(--green);border-bottom:1px solid var(--green)}
-    #alert-banner.moderate{background:#2d2000;color:var(--yellow);border-bottom:1px solid var(--yellow)}
-    #alert-banner.high{background:#2d1500;color:var(--orange);border-bottom:1px solid var(--orange)}
-    #alert-banner.critical{background:#2d0a0a;color:var(--red);border-bottom:2px solid var(--red);animation:pulse-banner 1.5s infinite}
-    @keyframes pulse-banner{0%,100%{opacity:1}50%{opacity:.7}}
+/* ── Scrollbar ── */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:2px}
 
-    /* ── Header ── */
-    header{
-      background:var(--bg2);border-bottom:1px solid var(--border);
-      padding:0 20px;height:56px;display:flex;align-items:center;
-      justify-content:space-between;flex-shrink:0;z-index:100;
-    }
-    .brand{display:flex;align-items:center;gap:10px;font-size:1rem;font-weight:700}
-    .brand-icon{font-size:1.4rem}
-    .header-right{display:flex;align-items:center;gap:12px}
-    .mode-badge{
-      font-size:.7rem;font-weight:700;padding:3px 10px;border-radius:20px;
-      background:#0d2818;color:var(--green);border:1px solid var(--green);
-      text-transform:uppercase;letter-spacing:.06em;
-    }
-    .mode-badge.mock{background:#1a1a2e;color:var(--blue);border-color:var(--blue)}
-    #cycle-counter{font-size:.75rem;color:var(--text2)}
-    .btn-refresh{
-      background:var(--bg3);border:1px solid var(--border);color:var(--text);
-      padding:6px 14px;border-radius:var(--radius);font-size:.8rem;font-weight:600;
-      cursor:pointer;transition:background .15s;
-    }
-    .btn-refresh:hover{background:#2d333b}
+/* ── Alert Banner ── */
+#alert-banner{
+  padding:10px 24px;text-align:center;font-weight:700;font-size:.85rem;
+  letter-spacing:.06em;display:none;flex-shrink:0;position:relative;z-index:200;
+  transition:all .4s;
+}
+#alert-banner.show{display:block}
+#alert-banner.all-clear{background:linear-gradient(90deg,rgba(34,197,94,.15),rgba(34,197,94,.05));color:#4ade80;border-bottom:1px solid rgba(34,197,94,.3)}
+#alert-banner.moderate{background:linear-gradient(90deg,rgba(234,179,8,.15),rgba(234,179,8,.05));color:#fbbf24;border-bottom:1px solid rgba(234,179,8,.3)}
+#alert-banner.high{background:linear-gradient(90deg,rgba(249,115,22,.2),rgba(249,115,22,.05));color:#fb923c;border-bottom:1px solid rgba(249,115,22,.4)}
+#alert-banner.critical{background:linear-gradient(90deg,rgba(239,68,68,.25),rgba(239,68,68,.05));color:#f87171;border-bottom:2px solid rgba(239,68,68,.5);animation:banner-pulse 1.5s infinite}
+@keyframes banner-pulse{0%,100%{opacity:1}50%{opacity:.7}}
 
-    /* ── Main layout ── */
-    .app-body{display:flex;flex:1;overflow:hidden}
+/* ── Header ── */
+header{
+  background:rgba(13,20,33,.95);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);padding:0 20px;height:54px;
+  display:flex;align-items:center;justify-content:space-between;flex-shrink:0;z-index:100;
+}
+.brand{display:flex;align-items:center;gap:10px;font-size:.95rem;font-weight:700}
+.brand-pulse{width:8px;height:8px;border-radius:50%;background:var(--critical);animation:dot-pulse 1.5s infinite;flex-shrink:0}
+@keyframes dot-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+.header-right{display:flex;align-items:center;gap:10px}
+.mode-badge{font-size:.65rem;font-weight:700;padding:3px 10px;border-radius:20px;text-transform:uppercase;letter-spacing:.06em;background:rgba(59,130,246,.15);color:var(--blue);border:1px solid rgba(59,130,246,.3)}
+.mode-badge.live{background:rgba(34,197,94,.15);color:#4ade80;border-color:rgba(34,197,94,.3)}
+#cycle-badge{font-size:.7rem;color:var(--text3);background:var(--bg4);padding:3px 10px;border-radius:20px;border:1px solid var(--border)}
+.btn-refresh{background:var(--glass2);border:1px solid var(--border2);color:var(--text);padding:5px 14px;border-radius:var(--radius-sm);font-size:.78rem;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-refresh:hover{background:rgba(59,130,246,.2);border-color:rgba(59,130,246,.4);color:var(--blue)}
 
-    /* ── Sidebar ── */
-    .sidebar{
-      width:340px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);
-      display:flex;flex-direction:column;overflow:hidden;
-    }
-    .sidebar-tabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0}
-    .tab-btn{
-      flex:1;padding:10px 4px;background:none;border:none;color:var(--text2);
-      font-size:.78rem;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;
-      transition:color .15s,border-color .15s;
-    }
-    .tab-btn.active{color:var(--blue);border-bottom-color:var(--blue)}
-    .tab-panel{display:none;flex:1;overflow-y:auto;padding:12px}
-    .tab-panel.active{display:flex;flex-direction:column;gap:10px}
+/* ── App layout ── */
+.app-body{display:flex;flex:1;overflow:hidden;height:calc(100vh - 54px)}
 
-    /* ── Stat cards ── */
-    .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px}
-    .stat-card{
-      background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);
-      padding:12px 14px;display:flex;flex-direction:column;gap:4px;
-    }
-    .stat-label{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text2)}
-    .stat-value{font-size:1.6rem;font-weight:700;line-height:1}
-    .stat-card.critical .stat-value{color:var(--critical)}
-    .stat-card.high .stat-value{color:var(--high)}
-    .stat-card.moderate .stat-value{color:var(--moderate)}
-    .stat-card.low .stat-value{color:var(--low)}
-    .stat-card.blue .stat-value{color:var(--blue)}
-    .stat-card.purple .stat-value{color:var(--purple)}
+/* ── Left sidebar ── */
+.sidebar{width:320px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.sidebar-tabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0;background:var(--bg3)}
+.tab-btn{flex:1;padding:9px 4px;background:none;border:none;color:var(--text3);font-size:.72rem;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;letter-spacing:.03em}
+.tab-btn.active{color:var(--blue);border-bottom-color:var(--blue);background:rgba(59,130,246,.05)}
+.tab-panel{display:none;flex:1;overflow-y:auto;padding:12px;flex-direction:column;gap:8px}
+.tab-panel.active{display:flex}
 
-    /* ── Section headers ── */
-    .section-title{
-      font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;
-      color:var(--text2);margin-bottom:6px;display:flex;align-items:center;gap:6px;
-    }
-    .section-title .dot{width:6px;height:6px;border-radius:50%;background:var(--blue);display:inline-block}
+/* ── Stat cards ── */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:2px}
+.stat-card{
+  background:var(--glass);border:1px solid var(--border);border-radius:var(--radius-sm);
+  padding:10px 12px;display:flex;flex-direction:column;gap:3px;
+  transition:all .3s;position:relative;overflow:hidden;
+}
+.stat-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.03),transparent);pointer-events:none}
+.stat-card:hover{border-color:var(--border2);transform:translateY(-1px)}
+.stat-label{font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text3)}
+.stat-value{font-size:1.5rem;font-weight:800;line-height:1;transition:all .4s}
+.stat-card.critical .stat-value{color:var(--critical)}
+.stat-card.high .stat-value{color:var(--high)}
+.stat-card.moderate .stat-value{color:var(--moderate)}
+.stat-card.low .stat-value{color:var(--low)}
+.stat-card.blue .stat-value{color:var(--blue)}
+.stat-card.purple .stat-value{color:var(--purple)}
+.stat-card.cyan .stat-value{color:var(--cyan)}
+.stat-card.pink .stat-value{color:var(--pink)}
+.stat-delta{font-size:.6rem;color:var(--text3);margin-top:1px}
+.stat-delta.up{color:#4ade80}
+.stat-delta.down{color:var(--critical)}
 
-    /* ── Alert feed ── */
-    .alert-item{
-      background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);
-      padding:10px 12px;display:flex;flex-direction:column;gap:6px;
-      transition:border-color .2s;cursor:pointer;
-    }
-    .alert-item:hover{border-color:var(--blue)}
-    .alert-item.acknowledged{opacity:.5}
-    .alert-item.critical{border-left:3px solid var(--critical)}
-    .alert-item.high{border-left:3px solid var(--high)}
-    .alert-item.moderate{border-left:3px solid var(--moderate)}
-    .alert-item.low{border-left:3px solid var(--low)}
-    .alert-header{display:flex;align-items:center;justify-content:space-between;gap:6px}
-    .alert-type{font-size:.75rem;font-weight:700;display:flex;align-items:center;gap:5px}
-    .severity-badge{
-      font-size:.6rem;font-weight:700;text-transform:uppercase;padding:2px 7px;
-      border-radius:20px;letter-spacing:.05em;
-    }
-    .severity-badge.critical{background:#3d0a0a;color:var(--critical)}
-    .severity-badge.high{background:#2d1500;color:var(--high)}
-    .severity-badge.moderate{background:#2d2000;color:var(--moderate)}
-    .severity-badge.low{background:#0d2818;color:var(--low)}
-    .alert-msg{font-size:.78rem;color:var(--text2);line-height:1.4}
-    .alert-meta{font-size:.68rem;color:var(--text3);display:flex;justify-content:space-between}
-    .btn-ack{
-      background:none;border:1px solid var(--border);color:var(--text2);
-      font-size:.65rem;padding:2px 7px;border-radius:4px;cursor:pointer;
-      transition:background .15s;white-space:nowrap;
-    }
-    .btn-ack:hover{background:var(--bg)}
+/* ── Section title ── */
+.section-title{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.section-title .live-dot{width:5px;height:5px;border-radius:50%;background:var(--critical);animation:dot-pulse 1.5s infinite}
 
-    /* ── Prediction cards ── */
-    .prediction-card{
-      background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);
-      padding:12px 14px;display:flex;flex-direction:column;gap:8px;
-      animation:slide-in .3s ease;
-    }
-    @keyframes slide-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
-    .prediction-card.critical{border-left:3px solid var(--critical);animation:slide-in .3s ease,pulse-card 2s infinite}
-    .prediction-card.high{border-left:3px solid var(--high)}
-    .prediction-card.moderate{border-left:3px solid var(--moderate)}
-    @keyframes pulse-card{0%,100%{box-shadow:none}50%{box-shadow:0 0 12px rgba(248,81,73,.3)}}
-    .pred-header{display:flex;align-items:center;justify-content:space-between}
-    .pred-type{font-size:.85rem;font-weight:700;display:flex;align-items:center;gap:6px}
-    .pred-location{font-size:.75rem;color:var(--text2);display:flex;align-items:center;gap:4px}
-    .pred-actions{font-size:.72rem;color:var(--text2);line-height:1.5}
-    .pred-actions strong{color:var(--text);display:block;margin-bottom:2px}
-    .pred-coord{
-      background:var(--bg2);border-radius:6px;padding:8px 10px;
-      font-size:.72rem;color:var(--text2);display:flex;flex-direction:column;gap:3px;
-    }
-    .pred-coord strong{color:var(--blue)}
-    .confidence-bar{height:4px;background:var(--border);border-radius:2px;overflow:hidden;margin-top:2px}
-    .confidence-fill{height:100%;border-radius:2px;background:var(--green);transition:width .5s}
+/* ── Alert items ── */
+.alert-item{
+  background:var(--glass);border:1px solid var(--border);border-radius:var(--radius-sm);
+  padding:10px 12px;display:flex;flex-direction:column;gap:5px;
+  transition:all .25s;cursor:pointer;animation:slide-in .3s ease;
+}
+@keyframes slide-in{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+.alert-item:hover{border-color:var(--border2);background:var(--glass2)}
+.alert-item.acknowledged{opacity:.45}
+.alert-item.critical{border-left:3px solid var(--critical);animation:slide-in .3s ease,alert-glow 2s infinite}
+.alert-item.high{border-left:3px solid var(--high)}
+.alert-item.moderate{border-left:3px solid var(--moderate)}
+.alert-item.low{border-left:3px solid var(--low)}
+@keyframes alert-glow{0%,100%{box-shadow:none}50%{box-shadow:0 0 12px rgba(239,68,68,.2)}}
+.alert-header{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.alert-type{font-size:.75rem;font-weight:700;display:flex;align-items:center;gap:5px}
+.sev-badge{font-size:.58rem;font-weight:700;text-transform:uppercase;padding:2px 7px;border-radius:20px;letter-spacing:.05em}
+.sev-badge.critical{background:rgba(239,68,68,.15);color:var(--critical);border:1px solid rgba(239,68,68,.3)}
+.sev-badge.high{background:rgba(249,115,22,.15);color:var(--high);border:1px solid rgba(249,115,22,.3)}
+.sev-badge.moderate{background:rgba(234,179,8,.15);color:var(--moderate);border:1px solid rgba(234,179,8,.3)}
+.sev-badge.low{background:rgba(34,197,94,.15);color:var(--low);border:1px solid rgba(34,197,94,.3)}
+.alert-msg{font-size:.72rem;color:var(--text2);line-height:1.4}
+.alert-meta{font-size:.65rem;color:var(--text3);display:flex;justify-content:space-between}
+.btn-ack{background:none;border:1px solid var(--border);color:var(--text3);font-size:.62rem;padding:2px 8px;border-radius:4px;cursor:pointer;transition:all .15s}
+.btn-ack:hover{background:var(--glass2);color:var(--text)}
 
-    /* ── Rescue teams ── */
-    .team-item{
-      background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);
-      padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;
-    }
-    .team-name{font-size:.8rem;font-weight:600}
-    .team-type{font-size:.68rem;color:var(--text2)}
-    .team-status{
-      font-size:.65rem;font-weight:700;padding:2px 8px;border-radius:20px;
-      text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;
-    }
-    .team-status.available{background:#0d2818;color:var(--green)}
-    .team-status.assigned{background:#2d1500;color:var(--orange)}
+/* ── Prediction cards ── */
+.pred-card{
+  background:var(--glass);border:1px solid var(--border);border-radius:var(--radius-sm);
+  padding:12px;display:flex;flex-direction:column;gap:7px;animation:slide-in .3s ease;
+}
+.pred-card.critical{border-left:3px solid var(--critical);animation:slide-in .3s ease,alert-glow 2s infinite}
+.pred-card.high{border-left:3px solid var(--high)}
+.pred-card.moderate{border-left:3px solid var(--moderate)}
+.pred-header{display:flex;align-items:center;justify-content:space-between}
+.pred-type{font-size:.82rem;font-weight:700;display:flex;align-items:center;gap:6px}
+.risk-bar-wrap{display:flex;align-items:center;gap:8px}
+.risk-bar-label{font-size:.6rem;color:var(--text3);white-space:nowrap}
+.risk-bar-track{flex:1;height:5px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden}
+.risk-bar-fill{height:100%;border-radius:3px;transition:width .7s ease}
+.pred-detail{font-size:.68rem;color:var(--text2);line-height:1.45}
+.pred-coord{background:rgba(168,85,247,.08);border:1px solid rgba(168,85,247,.2);border-radius:6px;padding:7px 9px;font-size:.68rem;color:var(--text2);display:flex;flex-direction:column;gap:3px}
+.pred-coord strong{color:#c084fc}
+.evac-box{background:rgba(34,197,94,.07);border:1px solid rgba(34,197,94,.2);border-radius:5px;padding:6px 8px;font-size:.67rem;color:#4ade80;line-height:1.4}
+.notif-chips{display:flex;gap:5px;flex-wrap:wrap}
+.notif-chip{font-size:.58rem;padding:2px 7px;border-radius:10px;font-weight:600}
+.notif-chip.sms{background:rgba(34,197,94,.12);color:#4ade80;border:1px solid rgba(34,197,94,.25)}
+.notif-chip.email{background:rgba(59,130,246,.12);color:#60a5fa;border:1px solid rgba(59,130,246,.25)}
+.notif-chip.push{background:rgba(249,115,22,.12);color:#fb923c;border:1px solid rgba(249,115,22,.25)}
 
-    /* ── Map area ── */
-    .map-area{flex:1;display:flex;flex-direction:column;overflow:hidden}
-    #map{flex:1;background:#0d1117}
-    .map-legend{
-      background:var(--bg2);border-top:1px solid var(--border);
-      padding:8px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
-      flex-shrink:0;
-    }
-    .legend-item{display:flex;align-items:center;gap:5px;font-size:.72rem;color:var(--text2)}
-    .legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
-    .legend-line{width:20px;height:3px;border-radius:2px;flex-shrink:0}
+/* ── Team items ── */
+.team-item{background:var(--glass);border:1px solid var(--border);border-radius:var(--radius-sm);padding:9px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;transition:all .2s}
+.team-item:hover{border-color:var(--border2)}
+.team-name{font-size:.78rem;font-weight:600}
+.team-type{font-size:.62rem;color:var(--text3);text-transform:uppercase;letter-spacing:.05em}
+.team-status{font-size:.62rem;font-weight:700;padding:2px 8px;border-radius:20px;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+.team-status.available{background:rgba(34,197,94,.12);color:#4ade80;border:1px solid rgba(34,197,94,.25)}
+.team-status.assigned{background:rgba(249,115,22,.12);color:#fb923c;border:1px solid rgba(249,115,22,.25)}
 
-    /* ── Right panel ── */
-    .right-panel{
-      width:280px;flex-shrink:0;background:var(--bg2);border-left:1px solid var(--border);
-      display:flex;flex-direction:column;overflow:hidden;padding:12px;gap:12px;
-    }
-    .chart-container{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:12px}
-    .chart-title{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text2);margin-bottom:8px}
-    canvas{max-height:160px}
+/* ── Env cards ── */
+.env-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.env-card{background:var(--glass);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 10px}
+.env-loc{font-size:.62rem;font-weight:700;color:var(--text2);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.env-row{font-size:.65rem;color:var(--text3);display:flex;justify-content:space-between;padding:1px 0}
+.env-row span{color:var(--text);font-weight:600}
 
-    /* ── Notification toast ── */
-    #notif-container{position:fixed;bottom:20px;right:20px;z-index:500;display:flex;flex-direction:column;gap:8px;max-width:320px}
-    .notif{
-      background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);
-      padding:10px 14px;font-size:.78rem;box-shadow:var(--shadow);
-      animation:notif-in .3s ease;display:flex;flex-direction:column;gap:4px;
-    }
-    @keyframes notif-in{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
-    .notif.critical{border-left:3px solid var(--critical)}
-    .notif.high{border-left:3px solid var(--high)}
-    .notif.moderate{border-left:3px solid var(--moderate)}
-    .notif-title{font-weight:700;font-size:.8rem}
-    .notif-body{color:var(--text2)}
+/* ── Map area ── */
+.map-area{flex:1;display:flex;flex-direction:column;overflow:hidden;position:relative}
+#map{flex:1;background:var(--bg)}
+.map-legend{background:rgba(13,20,33,.9);backdrop-filter:blur(10px);border-top:1px solid var(--border);padding:7px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;flex-shrink:0}
+.leg-item{display:flex;align-items:center;gap:4px;font-size:.68rem;color:var(--text2)}
+.leg-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.leg-line{width:18px;height:3px;border-radius:2px;flex-shrink:0}
 
-    /* ── Env readings ── */
-    .env-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-    .env-card{
-      background:var(--bg3);border:1px solid var(--border);border-radius:6px;
-      padding:8px 10px;
-    }
-    .env-loc{font-size:.65rem;font-weight:700;color:var(--text2);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .env-metrics{display:flex;flex-direction:column;gap:2px}
-    .env-metric{font-size:.68rem;color:var(--text3);display:flex;justify-content:space-between}
-    .env-metric span{color:var(--text);font-weight:600}
+/* ── Right analytics panel ── */
+.analytics-panel{
+  width:300px;flex-shrink:0;background:var(--bg2);border-left:1px solid var(--border);
+  display:flex;flex-direction:column;overflow-y:auto;padding:12px;gap:10px;
+}
+.chart-card{background:var(--glass);border:1px solid var(--border);border-radius:var(--radius);padding:12px;transition:border-color .2s}
+.chart-card:hover{border-color:var(--border2)}
+.chart-card-title{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text2);margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+.chart-card-title .live-tag{font-size:.55rem;background:rgba(34,197,94,.12);color:#4ade80;border:1px solid rgba(34,197,94,.25);padding:1px 6px;border-radius:8px}
+.chart-wrap{position:relative}
 
-    /* ── Scrollbar ── */
-    ::-webkit-scrollbar{width:4px}
-    ::-webkit-scrollbar-track{background:transparent}
-    ::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+/* ── Trend line chart ── */
+.trend-stats{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:8px}
+.trend-stat{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:6px 8px;text-align:center}
+.trend-stat-val{font-size:1.1rem;font-weight:800}
+.trend-stat-lbl{font-size:.58rem;color:var(--text3);text-transform:uppercase;letter-spacing:.05em}
 
-    /* ── Responsive ── */
-    @media(max-width:900px){
-      .right-panel{display:none}
-      .sidebar{width:280px}
-    }
-    @media(max-width:600px){
-      .sidebar{width:100%;position:absolute;bottom:0;left:0;right:0;height:50%;z-index:50;border-right:none;border-top:1px solid var(--border)}
-      .map-area{height:50%}
-      .app-body{flex-direction:column}
-    }
-  </style>
+/* ── Safe zones list ── */
+.sz-item{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:7px 10px;display:flex;align-items:center;gap:8px;transition:all .2s}
+.sz-item:hover{border-color:var(--border2)}
+.sz-icon{font-size:1rem;flex-shrink:0}
+.sz-name{font-size:.72rem;font-weight:600;flex:1}
+.sz-meta{font-size:.6rem;color:var(--text3)}
+.sz-type-badge{font-size:.58rem;padding:1px 6px;border-radius:8px;font-weight:600;white-space:nowrap}
+
+/* ── Notification toasts ── */
+#notif-container{position:fixed;bottom:20px;right:20px;z-index:500;display:flex;flex-direction:column;gap:8px;max-width:300px}
+.notif{
+  background:rgba(13,20,33,.95);backdrop-filter:blur(20px);
+  border:1px solid var(--border);border-radius:var(--radius-sm);
+  padding:10px 14px;font-size:.75rem;box-shadow:0 8px 32px rgba(0,0,0,.5);
+  animation:notif-in .3s ease;display:flex;flex-direction:column;gap:3px;
+}
+@keyframes notif-in{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+.notif.critical{border-left:3px solid var(--critical);box-shadow:var(--glow-red)}
+.notif.high{border-left:3px solid var(--high);box-shadow:var(--glow-orange)}
+.notif.moderate{border-left:3px solid var(--moderate)}
+.notif-title{font-weight:700;font-size:.78rem}
+.notif-body{color:var(--text2)}
+
+/* ── Counter animation ── */
+@keyframes count-up{from{transform:translateY(4px);opacity:0}to{transform:translateY(0);opacity:1}}
+.count-anim{animation:count-up .3s ease}
+
+/* ── Rescue op indicator ── */
+.rescue-op{
+  background:rgba(249,115,22,.08);border:1px solid rgba(249,115,22,.25);
+  border-radius:var(--radius-sm);padding:8px 10px;display:flex;align-items:center;gap:8px;
+}
+.rescue-op-dot{width:8px;height:8px;border-radius:50%;background:var(--high);animation:dot-pulse 1s infinite;flex-shrink:0}
+.rescue-op-text{font-size:.7rem;color:var(--text2)}
+.rescue-op-text strong{color:var(--high)}
+
+/* ── Responsive ── */
+@media(max-width:1100px){.analytics-panel{width:240px}}
+@media(max-width:900px){.analytics-panel{display:none}.sidebar{width:260px}}
+@media(max-width:600px){
+  .sidebar{width:100%;position:absolute;bottom:0;left:0;right:0;height:45%;z-index:50;border-right:none;border-top:1px solid var(--border)}
+  .map-area{height:55%}
+  .app-body{flex-direction:column}
+}
+</style>
 </head>
 <body>
 <!-- Alert Banner -->
@@ -235,12 +239,13 @@
 <!-- Header -->
 <header>
   <div class="brand">
-    <span class="brand-icon">🚨</span>
-    <span>AI Predictive Disaster Platform</span>
+    <div class="brand-pulse"></div>
+    <span>🚨 AI Predictive Disaster Platform</span>
   </div>
   <div class="header-right">
-    <span id="mode-badge" class="mode-badge mock">MOCK MODE</span>
-    <span id="cycle-counter">Cycle: 0</span>
+    <span id="mode-badge" class="mode-badge">MOCK MODE</span>
+    <span id="cycle-badge">Cycle: 0</span>
+    <span id="last-update" style="font-size:.65rem;color:var(--text3)">Updating...</span>
     <button class="btn-refresh" onclick="refreshAll()">↻ Refresh</button>
   </div>
 </header>
@@ -248,224 +253,919 @@
 <!-- App Body -->
 <div class="app-body">
 
-  <!-- Sidebar -->
-  <div class="sidebar">
-    <div class="sidebar-tabs">
-      <button class="tab-btn active" onclick="switchTab('alerts')">🔔 Alerts</button>
-      <button class="tab-btn" onclick="switchTab('predictions')">🤖 Predictions</button>
-      <button class="tab-btn" onclick="switchTab('teams')">🚒 Teams</button>
-      <button class="tab-btn" onclick="switchTab('env')">🌡 Env</button>
-    </div>
-
-    <!-- Alerts Tab -->
-    <div id="tab-alerts" class="tab-panel active">
-      <div class="stats-grid">
-        <div class="stat-card critical"><span class="stat-label">Critical</span><span class="stat-value" id="s-critical">0</span></div>
-        <div class="stat-card high"><span class="stat-label">High</span><span class="stat-value" id="s-high">0</span></div>
-        <div class="stat-card moderate"><span class="stat-label">Moderate</span><span class="stat-value" id="s-moderate">0</span></div>
-        <div class="stat-card blue"><span class="stat-label">Active Alerts</span><span class="stat-value" id="s-alerts">0</span></div>
-        <div class="stat-card purple"><span class="stat-label">Teams Assigned</span><span class="stat-value" id="s-teams">0</span></div>
-        <div class="stat-card low"><span class="stat-label">Teams Available</span><span class="stat-value" id="s-avail">0</span></div>
-      </div>
-      <div class="section-title"><span class="dot"></span>Live Alert Feed</div>
-      <div id="alert-feed"></div>
-    </div>
-
-    <!-- Predictions Tab -->
-    <div id="tab-predictions" class="tab-panel">
-      <div class="section-title"><span class="dot"></span>AI Disaster Predictions</div>
-      <div id="predictions-feed"></div>
-    </div>
-
-    <!-- Teams Tab -->
-    <div id="tab-teams" class="tab-panel">
-      <div class="section-title"><span class="dot"></span>Rescue Teams</div>
-      <div id="teams-feed"></div>
-    </div>
-
-    <!-- Env Tab -->
-    <div id="tab-env" class="tab-panel">
-      <div class="section-title"><span class="dot"></span>Environmental Readings</div>
-      <div class="env-grid" id="env-feed"></div>
-    </div>
+<!-- ── Left Sidebar ── -->
+<div class="sidebar">
+  <div class="sidebar-tabs">
+    <button class="tab-btn active" onclick="switchTab('alerts')">🔔 Alerts</button>
+    <button class="tab-btn" onclick="switchTab('predictions')">🤖 AI</button>
+    <button class="tab-btn" onclick="switchTab('priority')">🎯 Priority</button>
+    <button class="tab-btn" onclick="switchTab('teams')">🚒 Teams</button>
+    <button class="tab-btn" onclick="switchTab('env')">🌡 Env</button>
   </div>
 
-  <!-- Map -->
-  <div class="map-area">
-    <div id="map"></div>
-    <div class="map-legend">
-      <span style="font-size:.72rem;font-weight:700;color:var(--text2);margin-right:4px">LEGEND:</span>
-      <div class="legend-item"><div class="legend-dot" style="background:var(--critical)"></div>Critical</div>
-      <div class="legend-item"><div class="legend-dot" style="background:var(--high)"></div>High</div>
-      <div class="legend-item"><div class="legend-dot" style="background:var(--moderate)"></div>Moderate</div>
-      <div class="legend-item"><div class="legend-dot" style="background:#1f6feb"></div>Rescue Team</div>
-      <div class="legend-item"><span style="font-size:12px">🏥</span>Hospital</div>
-      <div class="legend-item"><span style="font-size:12px">🏫</span>School</div>
-      <div class="legend-item"><span style="font-size:12px">⛺</span>Relief Camp</div>
-      <div class="legend-item"><span style="font-size:12px">🏠</span>Shelter</div>
-      <div class="legend-item"><div class="legend-line" style="background:var(--orange)"></div>Evac Route</div>
+  <!-- Alerts Tab -->
+  <div id="tab-alerts" class="tab-panel active">
+    <div class="stats-grid">
+      <div class="stat-card critical"><span class="stat-label">🔴 Critical</span><span class="stat-value" id="s-critical">0</span><span class="stat-delta" id="d-critical"></span></div>
+      <div class="stat-card high"><span class="stat-label">🟠 High</span><span class="stat-value" id="s-high">0</span><span class="stat-delta" id="d-high"></span></div>
+      <div class="stat-card moderate"><span class="stat-label">🟡 Moderate</span><span class="stat-value" id="s-moderate">0</span></div>
+      <div class="stat-card blue"><span class="stat-label">📢 Active Alerts</span><span class="stat-value" id="s-alerts">0</span></div>
+      <div class="stat-card purple"><span class="stat-label">🚒 Assigned</span><span class="stat-value" id="s-teams">0</span></div>
+      <div class="stat-card cyan"><span class="stat-label">✅ Available</span><span class="stat-value" id="s-avail">0</span></div>
     </div>
+    <div id="rescue-ops"></div>
+    <div class="section-title"><span class="live-dot"></span>Live Alert Feed</div>
+    <div id="alert-feed"></div>
   </div>
 
-  <!-- Right Panel -->
-  <div class="right-panel">
-    <div class="chart-container">
-      <div class="chart-title">📊 Events by Type</div>
-      <div id="analytics-summary"></div>
-      <div style="position:relative;height:130px">
-        <canvas id="type-chart"></canvas>
-      </div>
-    </div>
-    <div class="chart-container">
-      <div class="chart-title">⚡ Severity Distribution</div>
-      <div id="severity-summary"></div>
-      <div style="position:relative;height:150px">
-        <canvas id="severity-chart"></canvas>
-      </div>
-      <div id="severity-legend" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div>
-    </div>
-    <div class="chart-container" style="flex:1;overflow-y:auto">
-      <div class="chart-title">🏥 Safe Zones</div>
-      <div id="safe-zones-list" style="display:flex;flex-direction:column;gap:6px;margin-top:4px"></div>
-    </div>
+  <!-- Predictions Tab -->
+  <div id="tab-predictions" class="tab-panel">
+    <div class="section-title"><span class="live-dot"></span>AI Disaster Predictions</div>
+    <div id="predictions-feed"></div>
   </div>
+
+  <!-- Priority Queue Tab -->
+  <div id="tab-priority" class="tab-panel">
+    <div id="priority-summary" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:4px"></div>
+    <div class="section-title"><span class="live-dot"></span>AI Rescue Priority Queue</div>
+    <div id="priority-feed"></div>
+  </div>
+
+  <!-- Teams Tab -->
+  <div id="tab-teams" class="tab-panel">
+    <div class="section-title"><span class="live-dot"></span>Rescue Teams</div>
+    <div id="teams-feed"></div>
+  </div>
+
+  <!-- Env Tab -->
+  <div id="tab-env" class="tab-panel">
+    <div class="section-title"><span class="live-dot"></span>Environmental Readings</div>
+    <div class="env-grid" id="env-feed"></div>
+  </div>
+</div>
+
+<!-- ── Map ── -->
+<div class="map-area">
+  <div id="map"></div>
+  <div class="map-legend">
+    <span style="font-size:.68rem;font-weight:700;color:var(--text3);margin-right:4px">MAP:</span>
+    <div class="leg-item"><div class="leg-dot" style="background:var(--critical)"></div>Critical</div>
+    <div class="leg-item"><div class="leg-dot" style="background:var(--high)"></div>High</div>
+    <div class="leg-item"><div class="leg-dot" style="background:var(--moderate)"></div>Moderate</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#3b82f6"></div>Rescue</div>
+    <div class="leg-item"><span style="font-size:11px">🏥</span>Hospital</div>
+    <div class="leg-item"><span style="font-size:11px">🏫</span>School</div>
+    <div class="leg-item"><span style="font-size:11px">⛺</span>Camp</div>
+    <div class="leg-item"><span style="font-size:11px">🏠</span>Shelter</div>
+    <div class="leg-item"><div class="leg-line" style="background:var(--high)"></div>Evac Route</div>
+  </div>
+</div>
+
+<!-- ── Right Analytics Panel ── -->
+<div class="analytics-panel">
+
+  <!-- Events by Type — Pie Chart -->
+  <div class="chart-card">
+    <div class="chart-card-title">📊 Events by Type <span class="live-tag">LIVE</span></div>
+    <div class="chart-wrap" style="height:160px"><canvas id="chart-type"></canvas></div>
+    <div id="type-legend" style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px"></div>
+  </div>
+
+  <!-- Severity Distribution — Doughnut -->
+  <div class="chart-card">
+    <div class="chart-card-title">⚡ Severity Distribution <span class="live-tag">LIVE</span></div>
+    <div id="sev-summary" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-bottom:8px"></div>
+    <div class="chart-wrap" style="height:140px"><canvas id="chart-severity"></canvas></div>
+    <div id="sev-legend" style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px"></div>
+  </div>
+
+  <!-- Prediction Trend — Line Chart -->
+  <div class="chart-card">
+    <div class="chart-card-title">📈 Prediction Trend <span class="live-tag">LIVE</span></div>
+    <div class="trend-stats">
+      <div class="trend-stat"><div class="trend-stat-val" id="trend-total" style="color:var(--blue)">0</div><div class="trend-stat-lbl">Total Events</div></div>
+      <div class="trend-stat"><div class="trend-stat-val" id="trend-critical" style="color:var(--critical)">0</div><div class="trend-stat-lbl">Critical</div></div>
+    </div>
+    <div class="chart-wrap" style="height:120px"><canvas id="chart-trend"></canvas></div>
+  </div>
+
+  <!-- Active Events Bar Chart -->
+  <div class="chart-card">
+    <div class="chart-card-title">�� Active Events <span class="live-tag">LIVE</span></div>
+    <div class="chart-wrap" style="height:120px"><canvas id="chart-active"></canvas></div>
+  </div>
+
+  <!-- Safe Zones -->
+  <div class="chart-card">
+    <div class="chart-card-title">🏥 Safe Zones</div>
+    <div id="sz-list" style="display:flex;flex-direction:column;gap:5px;max-height:200px;overflow-y:auto"></div>
+  </div>
+
+  <!-- Drone Surveillance Summary (mini card in right panel) -->
+  <div class="chart-card" id="drone-summary-card">
+    <div class="chart-card-title">🚁 Drone Fleet <span class="live-tag">LIVE</span></div>
+    <div id="drone-mini-summary" style="display:flex;flex-direction:column;gap:5px"></div>
+    <button onclick="openDrone()" style="margin-top:8px;width:100%;padding:7px;border-radius:8px;border:1px solid rgba(6,182,212,.3);background:rgba(6,182,212,.08);color:#22d3ee;font-size:.72rem;font-weight:700;cursor:pointer;transition:all .2s" onmouseover="this.style.background='rgba(6,182,212,.15)'" onmouseout="this.style.background='rgba(6,182,212,.08)'">🚁 Open Drone Control Panel</button>
+  </div>
+
+</div>
 </div>
 
 <!-- Notification container -->
 <div id="notif-container"></div>
-<script>
-// ── State ──────────────────────────────────────────────────────────────────
-let map, typeChart, severityChart;
-let mapLayers = { events: [], teams: [], safeZones: [], routes: [] };
-let knownAlertIds = new Set();
-let refreshTimer;
 
-const SEVERITY_COLORS = { critical:'#f85149', high:'#f0883e', moderate:'#d29922', low:'#3fb950' };
-const TYPE_ICONS = { Flood:'🌊', Cyclone:'🌀', Wildfire:'🔥', Earthquake:'🌍' };
-const TYPE_COLORS = { Flood:'#58a6ff', Cyclone:'#bc8cff', Wildfire:'#f0883e', Earthquake:'#d29922' };
+<!-- ═══════════════════════════════════════════════════════════
+     SOS EMERGENCY PANEL (slide-in from right)
+════════════════════════════════════════════════════════════ -->
+<div id="sos-overlay" onclick="closeSOS()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:600;backdrop-filter:blur(4px)"></div>
+<div id="sos-panel" style="
+  position:fixed;top:0;right:-420px;width:420px;max-width:100vw;height:100vh;
+  background:#0a0f1a;border-left:1px solid rgba(239,68,68,.3);
+  z-index:700;display:flex;flex-direction:column;overflow:hidden;
+  transition:right .35s cubic-bezier(.4,0,.2,1);
+  box-shadow:-8px 0 40px rgba(239,68,68,.15);
+">
+  <!-- SOS Header -->
+  <div style="background:linear-gradient(135deg,rgba(239,68,68,.2),rgba(239,68,68,.05));border-bottom:1px solid rgba(239,68,68,.3);padding:16px 20px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div style="width:10px;height:10px;border-radius:50%;background:#ef4444;animation:dot-pulse 1s infinite"></div>
+      <span style="font-size:1rem;font-weight:800;color:#f87171;letter-spacing:.05em">🆘 EMERGENCY SOS</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span id="sos-offline-badge" style="display:none;font-size:.62rem;background:rgba(234,179,8,.15);color:#fbbf24;border:1px solid rgba(234,179,8,.3);padding:2px 8px;border-radius:10px;font-weight:700">📵 OFFLINE</span>
+      <span id="sos-queue-badge" style="display:none;font-size:.62rem;background:rgba(249,115,22,.15);color:#fb923c;border:1px solid rgba(249,115,22,.3);padding:2px 8px;border-radius:10px;font-weight:700"></span>
+      <button onclick="closeSOS()" style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#94a3b8;width:28px;height:28px;border-radius:6px;cursor:pointer;font-size:.9rem;display:flex;align-items:center;justify-content:center">✕</button>
+    </div>
+  </div>
 
-// ── Map init ───────────────────────────────────────────────────────────────
-function initMap() {
-  map = L.map('map', { zoomControl: true, attributionControl: false }).setView([20, 78], 5);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 18,
-    attribution: '© OpenStreetMap'
-  }).addTo(map);
-  L.control.attribution({ prefix: false }).addTo(map);
+  <div style="flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px">
+
+    <!-- GPS Status -->
+    <div id="sos-gps-bar" style="background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.2);border-radius:8px;padding:8px 12px;font-size:.72rem;color:#60a5fa;display:flex;align-items:center;gap:8px">
+      <span id="sos-gps-icon">📍</span>
+      <span id="sos-gps-text">Detecting your location...</span>
+    </div>
+
+    <!-- Emergency Type Grid -->
+    <div>
+      <div style="font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#64748b;margin-bottom:8px">Select Emergency Type</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px" id="sos-type-grid">
+        <button class="sos-type-btn" data-type="Flood" onclick="selectSOSType(this)">🌊<span>Flood</span></button>
+        <button class="sos-type-btn" data-type="Fire" onclick="selectSOSType(this)">🔥<span>Fire</span></button>
+        <button class="sos-type-btn" data-type="Earthquake" onclick="selectSOSType(this)">🌍<span>Earthquake</span></button>
+        <button class="sos-type-btn" data-type="Injury" onclick="selectSOSType(this)">🩹<span>Injury</span></button>
+        <button class="sos-type-btn" data-type="Trapped" onclick="selectSOSType(this)">🆘<span>Trapped</span></button>
+        <button class="sos-type-btn" data-type="Need Food" onclick="selectSOSType(this)">🍞<span>Need Food</span></button>
+        <button class="sos-type-btn" data-type="Need Medical" onclick="selectSOSType(this)">🏥<span>Need Medical</span></button>
+        <button class="sos-type-btn" data-type="Need Rescue" onclick="selectSOSType(this)">🚁<span>Need Rescue</span></button>
+      </div>
+    </div>
+
+    <!-- Severity -->
+    <div>
+      <div style="font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#64748b;margin-bottom:8px">Severity Level</div>
+      <div style="display:flex;gap:6px">
+        <button class="sos-sev-btn active" data-sev="critical" onclick="selectSOSSev(this)" style="flex:1;padding:8px 4px;border-radius:8px;border:1px solid rgba(239,68,68,.4);background:rgba(239,68,68,.15);color:#f87171;font-size:.72rem;font-weight:700;cursor:pointer">🔴 Critical</button>
+        <button class="sos-sev-btn" data-sev="high" onclick="selectSOSSev(this)" style="flex:1;padding:8px 4px;border-radius:8px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:#94a3b8;font-size:.72rem;font-weight:700;cursor:pointer">🟠 High</button>
+        <button class="sos-sev-btn" data-sev="moderate" onclick="selectSOSSev(this)" style="flex:1;padding:8px 4px;border-radius:8px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:#94a3b8;font-size:.72rem;font-weight:700;cursor:pointer">🟡 Moderate</button>
+      </div>
+    </div>
+
+    <!-- Description -->
+    <div>
+      <div style="font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#64748b;margin-bottom:6px">Additional Details (optional)</div>
+      <textarea id="sos-desc" placeholder="Describe your situation..." style="width:100%;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:10px 12px;color:#e2e8f0;font-size:.78rem;font-family:inherit;resize:none;height:70px;outline:none" onfocus="this.style.borderColor='rgba(239,68,68,.4)'" onblur="this.style.borderColor='rgba(255,255,255,.1)'"></textarea>
+    </div>
+
+    <!-- ONE-TAP SOS BUTTON -->
+    <button id="sos-submit-btn" onclick="submitSOS()" style="
+      width:100%;padding:18px;border-radius:12px;border:2px solid rgba(239,68,68,.6);
+      background:linear-gradient(135deg,rgba(239,68,68,.25),rgba(239,68,68,.1));
+      color:#f87171;font-size:1.1rem;font-weight:800;cursor:pointer;
+      letter-spacing:.08em;transition:all .2s;
+      box-shadow:0 0 20px rgba(239,68,68,.2);
+      animation:sos-pulse 2s infinite;
+    ">🆘 SEND SOS NOW</button>
+
+    <!-- Offline Queue -->
+    <div id="sos-offline-queue" style="display:none">
+      <div style="font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#fbbf24;margin-bottom:6px">📵 Offline Queue</div>
+      <div id="sos-queue-list" style="display:flex;flex-direction:column;gap:5px"></div>
+      <button onclick="syncOfflineQueue()" style="margin-top:8px;width:100%;padding:8px;border-radius:8px;border:1px solid rgba(234,179,8,.3);background:rgba(234,179,8,.1);color:#fbbf24;font-size:.75rem;font-weight:700;cursor:pointer">↑ Sync Now</button>
+    </div>
+
+    <!-- Recent SOS Reports -->
+    <div>
+      <div style="font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#64748b;margin-bottom:8px">Recent SOS Reports</div>
+      <div id="sos-reports-list" style="display:flex;flex-direction:column;gap:6px"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- SOS Trigger Button (always visible) -->
+<button id="sos-fab" onclick="openSOS()" style="
+  position:fixed;bottom:24px;left:24px;z-index:500;
+  width:60px;height:60px;border-radius:50%;
+  background:linear-gradient(135deg,#ef4444,#b91c1c);
+  border:2px solid rgba(239,68,68,.5);color:white;
+  font-size:1.4rem;cursor:pointer;
+  box-shadow:0 4px 20px rgba(239,68,68,.5);
+  animation:sos-pulse 2s infinite;
+  display:flex;align-items:center;justify-content:center;
+" title="Emergency SOS">🆘</button>
+
+<!-- Drone FAB Button -->
+<button id="drone-fab" onclick="openDrone()" style="
+  position:fixed;bottom:24px;left:96px;z-index:500;
+  width:60px;height:60px;border-radius:50%;
+  background:linear-gradient(135deg,#0891b2,#0e7490);
+  border:2px solid rgba(6,182,212,.5);color:white;
+  font-size:1.4rem;cursor:pointer;
+  box-shadow:0 4px 20px rgba(6,182,212,.4);
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s;
+" title="Drone Surveillance">🚁</button>
+
+<!-- ═══════════════════════════════════════════════════════════
+     DRONE SURVEILLANCE PANEL (slide-in from left)
+════════════════════════════════════════════════════════════ -->
+<div id="drone-overlay" onclick="closeDrone()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:600;backdrop-filter:blur(4px)"></div>
+<div id="drone-panel" style="
+  position:fixed;top:0;left:-480px;width:480px;max-width:100vw;height:100vh;
+  background:#080e1a;border-right:1px solid rgba(6,182,212,.3);
+  z-index:700;display:flex;flex-direction:column;overflow:hidden;
+  transition:left .35s cubic-bezier(.4,0,.2,1);
+  box-shadow:8px 0 40px rgba(6,182,212,.12);
+">
+  <!-- Drone Header -->
+  <div style="background:linear-gradient(135deg,rgba(6,182,212,.18),rgba(6,182,212,.04));border-bottom:1px solid rgba(6,182,212,.25);padding:14px 18px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div style="width:9px;height:9px;border-radius:50%;background:#06b6d4;animation:dot-pulse 1.2s infinite"></div>
+      <span style="font-size:.95rem;font-weight:800;color:#22d3ee;letter-spacing:.04em">🚁 DRONE SURVEILLANCE</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span id="drone-active-badge" style="font-size:.62rem;background:rgba(6,182,212,.15);color:#22d3ee;border:1px solid rgba(6,182,212,.3);padding:2px 8px;border-radius:10px;font-weight:700">0 Active</span>
+      <button onclick="closeDrone()" style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#94a3b8;width:28px;height:28px;border-radius:6px;cursor:pointer;font-size:.9rem">✕</button>
+    </div>
+  </div>
+
+  <div style="flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px">
+
+    <!-- Fleet Status Grid -->
+    <div>
+      <div style="font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#475569;margin-bottom:8px">Fleet Status</div>
+      <div id="drone-fleet-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:7px"></div>
+    </div>
+
+    <!-- Live Monitoring Feed Placeholder -->
+    <div>
+      <div style="font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#475569;margin-bottom:8px">Live Aerial Feed</div>
+      <div id="drone-feed-display" style="
+        background:#0d1421;border:1px solid rgba(6,182,212,.2);border-radius:10px;
+        height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+        position:relative;overflow:hidden;
+      ">
+        <div id="drone-feed-content" style="text-align:center;z-index:2">
+          <div style="font-size:2.5rem;margin-bottom:8px">🚁</div>
+          <div style="font-size:.78rem;color:#22d3ee;font-weight:700">Select a drone to view feed</div>
+          <div style="font-size:.65rem;color:#475569;margin-top:4px">Aerial surveillance stream</div>
+        </div>
+        <!-- Scan animation overlay -->
+        <div id="drone-scan-line" style="display:none;position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#06b6d4,transparent);animation:drone-scan 2s linear infinite;z-index:3"></div>
+        <div style="position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 30px,rgba(6,182,212,.03) 30px,rgba(6,182,212,.03) 31px),repeating-linear-gradient(90deg,transparent,transparent 30px,rgba(6,182,212,.03) 30px,rgba(6,182,212,.03) 31px)"></div>
+      </div>
+      <div id="drone-feed-meta" style="display:flex;justify-content:space-between;margin-top:5px;font-size:.62rem;color:#475569">
+        <span id="drone-feed-location">No drone selected</span>
+        <span id="drone-feed-status">—</span>
+      </div>
+    </div>
+
+    <!-- Aerial Scan Results -->
+    <div>
+      <div style="font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#475569;margin-bottom:8px">Aerial Scan Results</div>
+      <div id="drone-scan-results" style="display:flex;flex-direction:column;gap:6px">
+        <div style="font-size:.72rem;color:#475569;text-align:center;padding:12px">No scan data yet — deploy a drone</div>
+      </div>
+    </div>
+
+    <!-- Trapped Citizen Detection -->
+    <div>
+      <div style="font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#f87171;margin-bottom:8px;display:flex;align-items:center;gap:6px">
+        <span style="width:5px;height:5px;border-radius:50%;background:#ef4444;animation:dot-pulse 1s infinite;display:inline-block"></span>
+        Trapped Citizen Detection
+      </div>
+      <div id="drone-detections" style="display:flex;flex-direction:column;gap:6px">
+        <div style="font-size:.72rem;color:#475569;text-align:center;padding:12px">No detections — run aerial scan</div>
+      </div>
+    </div>
+
+    <!-- Rescue Recommendations -->
+    <div>
+      <div style="font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#4ade80;margin-bottom:8px">AI Rescue Recommendations</div>
+      <div id="drone-recommendations" style="display:flex;flex-direction:column;gap:5px">
+        <div style="font-size:.72rem;color:#475569;text-align:center;padding:12px">Deploy drones to generate recommendations</div>
+      </div>
+    </div>
+
+    <!-- Deploy All Button -->
+    <button onclick="deployAllDrones()" style="
+      width:100%;padding:12px;border-radius:10px;
+      border:1px solid rgba(6,182,212,.4);
+      background:linear-gradient(135deg,rgba(6,182,212,.15),rgba(6,182,212,.05));
+      color:#22d3ee;font-size:.82rem;font-weight:700;cursor:pointer;
+      transition:all .2s;letter-spacing:.04em;
+    " onmouseover="this.style.background='linear-gradient(135deg,rgba(6,182,212,.25),rgba(6,182,212,.1))'" onmouseout="this.style.background='linear-gradient(135deg,rgba(6,182,212,.15),rgba(6,182,212,.05))'">
+      🚁 Deploy All Drones to Active Disaster Zones
+    </button>
+
+  </div>
+</div>
+
+<style>
+@keyframes drone-scan{from{top:0}to{top:100%}}
+@keyframes drone-fly{0%,100%{transform:translateY(0) rotate(0deg)}25%{transform:translateY(-3px) rotate(2deg)}75%{transform:translateY(3px) rotate(-2deg)}}
+.drone-card{
+  background:rgba(6,182,212,.06);border:1px solid rgba(6,182,212,.18);
+  border-radius:8px;padding:10px 12px;cursor:pointer;transition:all .2s;
+  display:flex;flex-direction:column;gap:4px;
 }
+.drone-card:hover{border-color:rgba(6,182,212,.4);background:rgba(6,182,212,.12)}
+.drone-card.active-drone{border-color:rgba(6,182,212,.5);background:rgba(6,182,212,.14);box-shadow:0 0 12px rgba(6,182,212,.15)}
+.drone-card.scanning{animation:drone-scan-card 1.5s ease-in-out infinite}
+@keyframes drone-scan-card{0%,100%{box-shadow:0 0 8px rgba(6,182,212,.2)}50%{box-shadow:0 0 20px rgba(6,182,212,.5)}}
+.drone-status-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.drone-status-dot.idle{background:#475569}
+.drone-status-dot.scanning{background:#06b6d4;animation:dot-pulse 1s infinite}
+.drone-status-dot.deployed{background:#22c55e;animation:dot-pulse 1.5s infinite}
+.drone-status-dot.returning{background:#eab308}
+.drone-status-dot.charging{background:#a855f7}
+.detection-card{
+  background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.2);
+  border-radius:7px;padding:9px 11px;display:flex;flex-direction:column;gap:4px;
+  animation:slide-in .3s ease;
+}
+.rec-card{
+  background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.18);
+  border-radius:7px;padding:8px 11px;font-size:.7rem;color:#94a3b8;line-height:1.5;
+}
+.rec-card strong{color:#4ade80;display:block;margin-bottom:2px}
+</style>
 
-// ── Chart init ─────────────────────────────────────────────────────────────
+<style>
+@keyframes sos-pulse{0%,100%{box-shadow:0 4px 20px rgba(239,68,68,.5)}50%{box-shadow:0 4px 30px rgba(239,68,68,.8),0 0 0 8px rgba(239,68,68,.1)}}
+.sos-type-btn{
+  display:flex;flex-direction:column;align-items:center;gap:5px;
+  padding:14px 8px;border-radius:10px;
+  border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);
+  color:#94a3b8;font-size:.78rem;font-weight:600;cursor:pointer;
+  transition:all .2s;
+}
+.sos-type-btn span{font-size:.72rem}
+.sos-type-btn:hover{border-color:rgba(239,68,68,.4);background:rgba(239,68,68,.08);color:#f87171}
+.sos-type-btn.selected{border-color:rgba(239,68,68,.6);background:rgba(239,68,68,.18);color:#f87171;box-shadow:0 0 12px rgba(239,68,68,.2)}
+.sos-type-btn{font-size:1.4rem}
+.sos-sev-btn.active{border-color:rgba(239,68,68,.5)!important;background:rgba(239,68,68,.18)!important;color:#f87171!important}
+.sos-status-badge{font-size:.6rem;font-weight:700;padding:2px 7px;border-radius:10px;text-transform:uppercase;letter-spacing:.04em}
+.sos-status-badge.received{background:rgba(59,130,246,.15);color:#60a5fa;border:1px solid rgba(59,130,246,.3)}
+.sos-status-badge.team_assigned{background:rgba(168,85,247,.15);color:#c084fc;border:1px solid rgba(168,85,247,.3)}
+.sos-status-badge.dispatched{background:rgba(249,115,22,.15);color:#fb923c;border:1px solid rgba(249,115,22,.3)}
+.sos-status-badge.evacuation_in_progress{background:rgba(234,179,8,.15);color:#fbbf24;border:1px solid rgba(234,179,8,.3)}
+.sos-status-badge.rescued{background:rgba(34,197,94,.15);color:#4ade80;border:1px solid rgba(34,197,94,.3)}
+</style>
+<script>
+// ═══════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════
+const STATE = {
+  predictions: [], alerts: [], stats: {}, mapData: {},
+  trendHistory: [],   // [{cycle, total, critical}]
+  prevStats: {},
+  knownAlertIds: new Set(),
+};
+
+const TYPE_ICONS   = { Flood:'🌊', Cyclone:'🌀', Wildfire:'🔥', Earthquake:'🌍', Landslide:'⛰️' };
+const TYPE_COLORS  = { Flood:'#3b82f6', Cyclone:'#a855f7', Wildfire:'#f97316', Earthquake:'#eab308', Landslide:'#22c55e' };
+const SEV_COLORS   = { critical:'#ef4444', high:'#f97316', moderate:'#eab308', low:'#22c55e' };
+const SEV_ORDER    = { critical:3, high:2, moderate:1, low:0 };
+const ALL_TYPES    = ['Flood','Cyclone','Wildfire','Earthquake','Landslide'];
+const ALL_SEVS     = ['Critical','High','Moderate','Low'];
+
+// ═══════════════════════════════════════════════════════════════
+// CHARTS
+// ═══════════════════════════════════════════════════════════════
+let charts = {};
+
 function initCharts() {
-  const ALL_TYPES   = ['Flood', 'Cyclone', 'Wildfire', 'Earthquake', 'Landslide'];
-  const ALL_COLORS  = ['#58a6ff', '#bc8cff', '#f0883e', '#d29922', '#3fb950'];
+  Chart.defaults.color = '#64748b';
+  Chart.defaults.font.family = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif";
 
-  // ── Events by Type — horizontal bar chart ─────────────────────────────
-  typeChart = new Chart(document.getElementById('type-chart'), {
-    type: 'bar',
+  const tooltipDefaults = {
+    backgroundColor:'rgba(13,20,33,.95)',
+    borderColor:'rgba(255,255,255,.1)',
+    borderWidth:1,
+    titleColor:'#e2e8f0',
+    bodyColor:'#94a3b8',
+    padding:10,
+    cornerRadius:8,
+  };
+
+  // ── Pie: Events by Type ──────────────────────────────────────
+  charts.type = new Chart(document.getElementById('chart-type'), {
+    type: 'pie',
     data: {
       labels: ALL_TYPES,
       datasets: [{
-        label: 'Events',
-        data: [0, 0, 0, 0, 0],
-        backgroundColor: ALL_COLORS,
-        borderRadius: 4,
-        borderWidth: 0,
-        barThickness: 14,
+        data: [0,0,0,0,0],
+        backgroundColor: ALL_TYPES.map(t => TYPE_COLORS[t]),
+        borderColor: 'rgba(13,20,33,.8)',
+        borderWidth: 2,
+        hoverOffset: 10,
       }]
     },
     options: {
-      indexAxis: 'y',          // horizontal bars
-      responsive: true,
-      maintainAspectRatio: false,
-      animation: {
-        duration: 600,
-        easing: 'easeInOutQuart',
-      },
-      plugins: {
-        legend: { display: false },
-        tooltip: {
-          callbacks: {
-            label: ctx => ` ${ctx.parsed.x} active event${ctx.parsed.x !== 1 ? 's' : ''}`,
-          },
-          backgroundColor: '#21262d',
-          borderColor: '#30363d',
-          borderWidth: 1,
-          titleColor: '#e6edf3',
-          bodyColor: '#8b949e',
-        },
-      },
-      scales: {
-        x: {
-          ticks: { color: '#8b949e', font: { size: 9 }, stepSize: 1 },
-          grid: { color: '#21262d' },
-          beginAtZero: true,
-          suggestedMax: 3,
-        },
-        y: {
-          ticks: {
-            color: '#e6edf3',
-            font: { size: 10, weight: '600' },
-            callback: (val, idx) => `${['🌊','🌀','🔥','🌍','⛰'][idx]} ${ALL_TYPES[idx]}`,
-          },
-          grid: { display: false },
-        },
+      responsive:true, maintainAspectRatio:false,
+      animation:{ duration:600, easing:'easeInOutCubic' },
+      plugins:{
+        legend:{ display:false },
+        tooltip:{ ...tooltipDefaults, callbacks:{ label: ctx => ` ${ctx.label}: ${ctx.parsed} event${ctx.parsed!==1?'s':''}` } },
       },
     },
   });
 
-  // ── Severity Distribution — doughnut chart ────────────────────────────
-  severityChart = new Chart(document.getElementById('severity-chart'), {
+  // ── Doughnut: Severity Distribution ─────────────────────────
+  charts.severity = new Chart(document.getElementById('chart-severity'), {
     type: 'doughnut',
     data: {
-      labels: ['Critical', 'High', 'Moderate', 'Low'],
+      labels: ALL_SEVS,
       datasets: [{
-        data: [0, 0, 0, 0],
-        backgroundColor: ['#f85149', '#f0883e', '#d29922', '#3fb950'],
-        hoverBackgroundColor: ['#ff6b6b', '#ffaa5e', '#f0b429', '#56d364'],
-        borderColor: '#161b22',
-        borderWidth: 3,
+        data: [0,0,0,0],
+        backgroundColor: ['#ef4444','#f97316','#eab308','#22c55e'],
+        borderColor: 'rgba(13,20,33,.8)',
+        borderWidth: 2,
         hoverOffset: 8,
       }]
     },
     options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      cutout: '62%',
-      animation: {
-        animateRotate: true,
-        animateScale: false,
-        duration: 700,
-        easing: 'easeInOutCubic',
+      responsive:true, maintainAspectRatio:false,
+      cutout:'60%',
+      animation:{ animateRotate:true, duration:700, easing:'easeInOutCubic' },
+      plugins:{
+        legend:{ display:false },
+        tooltip:{ ...tooltipDefaults, callbacks:{
+          label: ctx => {
+            const total = ctx.dataset.data.reduce((a,b)=>a+b,0);
+            const pct = total>0 ? Math.round(ctx.parsed/total*100) : 0;
+            return ` ${ctx.parsed} (${pct}%)`;
+          }
+        }},
       },
-      plugins: {
-        legend: { display: false },   // we render our own legend below
-        tooltip: {
-          backgroundColor: '#21262d',
-          borderColor: '#30363d',
-          borderWidth: 1,
-          titleColor: '#e6edf3',
-          bodyColor: '#8b949e',
-          callbacks: {
-            label: ctx => {
-              const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
-              const pct   = total > 0 ? Math.round(ctx.parsed / total * 100) : 0;
-              return ` ${ctx.parsed} event${ctx.parsed !== 1 ? 's' : ''} (${pct}%)`;
-            },
-          },
-        },
+    },
+  });
+
+  // ── Line: Prediction Trend ───────────────────────────────────
+  charts.trend = new Chart(document.getElementById('chart-trend'), {
+    type: 'line',
+    data: {
+      labels: [],
+      datasets: [
+        { label:'Total', data:[], borderColor:'#3b82f6', backgroundColor:'rgba(59,130,246,.1)', fill:true, tension:.4, pointRadius:3, pointHoverRadius:5, borderWidth:2 },
+        { label:'Critical', data:[], borderColor:'#ef4444', backgroundColor:'rgba(239,68,68,.08)', fill:true, tension:.4, pointRadius:3, pointHoverRadius:5, borderWidth:2 },
+      ]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      animation:{ duration:500 },
+      plugins:{
+        legend:{ display:true, labels:{ color:'#64748b', font:{size:9}, boxWidth:10, padding:8 } },
+        tooltip:{ ...tooltipDefaults },
+      },
+      scales:{
+        x:{ ticks:{ color:'#475569', font:{size:8}, maxTicksLimit:6 }, grid:{ color:'rgba(255,255,255,.04)' } },
+        y:{ ticks:{ color:'#475569', font:{size:8}, stepSize:1 }, grid:{ color:'rgba(255,255,255,.04)' }, beginAtZero:true },
+      },
+    },
+  });
+
+  // ── Bar: Active Events by Type ───────────────────────────────
+  charts.active = new Chart(document.getElementById('chart-active'), {
+    type: 'bar',
+    data: {
+      labels: ALL_TYPES,
+      datasets: [{
+        label:'Active',
+        data: [0,0,0,0,0],
+        backgroundColor: ALL_TYPES.map(t => TYPE_COLORS[t]+'99'),
+        borderColor: ALL_TYPES.map(t => TYPE_COLORS[t]),
+        borderWidth: 1,
+        borderRadius: 4,
+        barThickness: 16,
+      }]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      animation:{ duration:500, easing:'easeInOutQuart' },
+      plugins:{ legend:{ display:false }, tooltip:{ ...tooltipDefaults } },
+      scales:{
+        x:{ ticks:{ color:'#475569', font:{size:8} }, grid:{ display:false } },
+        y:{ ticks:{ color:'#475569', font:{size:8}, stepSize:1 }, grid:{ color:'rgba(255,255,255,.04)' }, beginAtZero:true },
       },
     },
   });
 }
 
-// ── API helpers ────────────────────────────────────────────────────────────
+// ═══════════════════════════════════════════════════════════════
+// CHART UPDATES — all connected to live prediction data
+// ═══════════════════════════════════════════════════════════════
+function updateAllCharts() {
+  const s = STATE.stats;
+  const typeCounts = ALL_TYPES.map(t => s.byType?.[t] || 0);
+  const sevCounts  = [s.bySeverity?.critical||0, s.bySeverity?.high||0, s.bySeverity?.moderate||0, s.bySeverity?.low||0];
+
+  // Pie: Events by Type
+  charts.type.data.datasets[0].data = typeCounts;
+  charts.type.update('active');
+  renderTypeLegend(typeCounts);
+
+  // Doughnut: Severity
+  charts.severity.data.datasets[0].data = sevCounts;
+  charts.severity.update('active');
+  renderSevLegend(sevCounts);
+  renderSevSummary(sevCounts);
+
+  // Line: Trend — append new data point
+  const cycle = s.ingestionCycle || 0;
+  const label = 'C' + cycle;
+  if (!charts.trend.data.labels.includes(label)) {
+    charts.trend.data.labels.push(label);
+    charts.trend.data.datasets[0].data.push(s.totalEvents || 0);
+    charts.trend.data.datasets[1].data.push(s.bySeverity?.critical || 0);
+    // Keep last 12 points
+    if (charts.trend.data.labels.length > 12) {
+      charts.trend.data.labels.shift();
+      charts.trend.data.datasets.forEach(d => d.data.shift());
+    }
+    charts.trend.update('active');
+  }
+
+  // Bar: Active events
+  charts.active.data.datasets[0].data = typeCounts;
+  charts.active.update('active');
+
+  // Trend stat tiles
+  animateCounter('trend-total', s.totalEvents || 0);
+  animateCounter('trend-critical', s.bySeverity?.critical || 0);
+}
+
+function renderTypeLegend(counts) {
+  const total = counts.reduce((a,b)=>a+b,0);
+  document.getElementById('type-legend').innerHTML = ALL_TYPES.map((t,i) => {
+    const pct = total>0 ? Math.round(counts[i]/total*100) : 0;
+    return `<div style="display:flex;align-items:center;gap:4px;font-size:.62rem;color:var(--text2)">
+      <div style="width:7px;height:7px;border-radius:50%;background:${TYPE_COLORS[t]};flex-shrink:0"></div>
+      <span>${t}</span><span style="color:${TYPE_COLORS[t]};font-weight:700;margin-left:auto">${counts[i]}</span>
+    </div>`;
+  }).join('');
+}
+
+function renderSevLegend(counts) {
+  const total = counts.reduce((a,b)=>a+b,0);
+  const colors = ['#ef4444','#f97316','#eab308','#22c55e'];
+  document.getElementById('sev-legend').innerHTML = ALL_SEVS.map((s,i) => {
+    const pct = total>0 ? Math.round(counts[i]/total*100) : 0;
+    return `<div style="display:flex;align-items:center;gap:4px;font-size:.62rem;color:var(--text2);flex:1;min-width:48%">
+      <div style="width:7px;height:7px;border-radius:50%;background:${colors[i]};flex-shrink:0"></div>
+      <span>${s}</span><span style="color:${colors[i]};font-weight:700;margin-left:auto">${counts[i]} <span style="color:var(--text3);font-weight:400">(${pct}%)</span></span>
+    </div>`;
+  }).join('');
+}
+
+function renderSevSummary(counts) {
+  const [crit, high, mod, low] = counts;
+  const highest = crit>0?'Critical':high>0?'High':mod>0?'Moderate':low>0?'Low':'None';
+  const hColor  = crit>0?'#ef4444':high>0?'#f97316':mod>0?'#eab308':'#22c55e';
+  const prev = STATE.prevStats?.bySeverity || {};
+  const prevScore = (prev.critical||0)*3+(prev.high||0)*2+(prev.moderate||0);
+  const currScore = crit*3+high*2+mod;
+  const trend = currScore>prevScore?'📈':currScore<prevScore?'📉':'➡️';
+  const trendColor = currScore>prevScore?'#ef4444':currScore<prevScore?'#22c55e':'#64748b';
+  document.getElementById('sev-summary').innerHTML = `
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:5px;padding:5px 7px;text-align:center">
+      <div style="font-size:.55rem;color:var(--text3);text-transform:uppercase">Critical</div>
+      <div style="font-size:1.2rem;font-weight:800;color:#ef4444">${crit}</div>
+    </div>
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:5px;padding:5px 7px;text-align:center">
+      <div style="font-size:.55rem;color:var(--text3);text-transform:uppercase">Highest</div>
+      <div style="font-size:.75rem;font-weight:700;color:${hColor};line-height:1.8">${highest}</div>
+    </div>
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:5px;padding:5px 7px;text-align:center">
+      <div style="font-size:.55rem;color:var(--text3);text-transform:uppercase">Trend</div>
+      <div style="font-size:.75rem;font-weight:700;color:${trendColor};line-height:1.8">${trend}</div>
+    </div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// STAT CARDS
+// ═══════════════════════════════════════════════════════════════
+function updateStats(s) {
+  const prev = STATE.prevStats?.bySeverity || {};
+  setCounter('s-critical', s.bySeverity?.critical||0);
+  setCounter('s-high',     s.bySeverity?.high||0);
+  setCounter('s-moderate', s.bySeverity?.moderate||0);
+  setCounter('s-alerts',   s.activeAlerts||0);
+  setCounter('s-teams',    s.assignedTeams||0);
+  setCounter('s-avail',    s.availableTeams||0);
+
+  // Delta indicators
+  const dc = (s.bySeverity?.critical||0) - (prev.critical||0);
+  const dh = (s.bySeverity?.high||0) - (prev.high||0);
+  setDelta('d-critical', dc);
+  setDelta('d-high', dh);
+}
+
+function setCounter(id, val) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (el.textContent !== String(val)) {
+    el.textContent = val;
+    el.classList.remove('count-anim');
+    void el.offsetWidth;
+    el.classList.add('count-anim');
+  }
+}
+
+function animateCounter(id, val) {
+  const el = document.getElementById(id);
+  if (el) { el.textContent = val; el.classList.remove('count-anim'); void el.offsetWidth; el.classList.add('count-anim'); }
+}
+
+function setDelta(id, delta) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (delta === 0) { el.textContent = ''; return; }
+  el.textContent = (delta > 0 ? '▲ +' : '▼ ') + delta;
+  el.className = 'stat-delta ' + (delta > 0 ? 'up' : 'down');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ALERT BANNER
+// ═══════════════════════════════════════════════════════════════
+function updateBanner(predictions) {
+  const banner = document.getElementById('alert-banner');
+  if (!predictions.length) {
+    banner.className = 'show all-clear';
+    banner.textContent = '✅ ALL CLEAR — No active disaster threats detected';
+    return;
+  }
+  const top = predictions[0];
+  if (top.severity === 'critical') {
+    banner.className = 'show critical';
+    banner.textContent = `🚨 CRITICAL RISK — ${top.type.toUpperCase()} at ${top.location} | EVACUATION REQUIRED | Risk: ${top.riskScore||'?'}%`;
+  } else if (top.severity === 'high') {
+    banner.className = 'show high';
+    banner.textContent = `⚠️ HIGH RISK — ${top.type} Warning at ${top.location} | Rescue teams dispatched`;
+  } else {
+    banner.className = 'show moderate';
+    banner.textContent = `⚠️ MODERATE RISK — ${top.type} risk at ${top.location} | Monitor situation`;
+  }
+  banner.classList.add('show');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// RESCUE OPERATIONS INDICATOR
+// ═══════════════════════════════════════════════════════════════
+function renderRescueOps(predictions) {
+  const el = document.getElementById('rescue-ops');
+  const active = predictions.filter(p => p.coordination && ['high','critical'].includes(p.severity));
+  if (!active.length) { el.innerHTML = ''; return; }
+  el.innerHTML = active.map(p => `
+    <div class="rescue-op">
+      <div class="rescue-op-dot"></div>
+      <div class="rescue-op-text">
+        <strong>${p.coordination.teamName}</strong> → ${escHtml(p.location)}
+        <span style="color:var(--text3)"> · ETA ${p.coordination.responseTimeMin}min</span>
+      </div>
+    </div>`).join('');
+}
+// ═══════════════════════════════════════════════════════════════
+// ALERT FEED
+// ═══════════════════════════════════════════════════════════════
+function renderAlertFeed(alerts) {
+  const feed = document.getElementById('alert-feed');
+  const recent = alerts.slice(0, 12);
+  if (!recent.length) {
+    feed.innerHTML = '<div style="color:var(--text3);font-size:.75rem;text-align:center;padding:20px">No alerts yet — monitoring active</div>';
+    return;
+  }
+  feed.innerHTML = recent.map(a => {
+    const isCitizen = a.type === 'citizen';
+    const isRescue  = a.type === 'rescue';
+    const citizenExtra = isCitizen ? `
+      ${a.safetyPrecautions?.length ? `<div style="margin-top:3px">${a.safetyPrecautions.slice(0,2).map(p=>`<div style="font-size:.65rem;color:var(--text2);padding-left:6px">• ${escHtml(p)}</div>`).join('')}</div>` : ''}
+      ${a.evacuationInstructions ? `<div class="evac-box" style="margin-top:3px">🚶 ${escHtml(a.evacuationInstructions.substring(0,100))}...</div>` : ''}
+      ${a.nearbySafeZones?.length ? `<div style="font-size:.63rem;color:var(--text3);margin-top:2px">🏥 ${a.nearbySafeZones.slice(0,2).map(s=>escHtml(s.name)).join(' · ')}</div>` : ''}
+      ${a.emergencyHelpline ? `<div style="font-size:.63rem;color:#60a5fa;margin-top:2px">${escHtml(a.emergencyHelpline)}</div>` : ''}
+      ${a.notificationsSent ? `<div class="notif-chips" style="margin-top:3px">
+        <span class="notif-chip sms">📱 SMS ${a.notificationsSent.sms?.recipients?.toLocaleString()}</span>
+        <span class="notif-chip email">📧 ${a.notificationsSent.email?.recipients?.toLocaleString()}</span>
+        <span class="notif-chip push">🔔 ${a.notificationsSent.push?.recipients?.toLocaleString()}</span>
+      </div>` : ''}` : '';
+    const rescueExtra = isRescue ? `
+      ${a.assignedTeam ? `<div style="background:rgba(168,85,247,.08);border:1px solid rgba(168,85,247,.2);border-radius:4px;padding:5px 8px;margin-top:3px;font-size:.67rem;color:var(--text2)">
+        🚒 <strong style="color:#c084fc">${escHtml(a.assignedTeam)}</strong> · ETA <strong style="color:var(--high)">${a.responseTimeMin}min</strong>
+        ${a.safestRoute ? `<br>Route: ${escHtml(a.safestRoute)}` : ''}
+        ${a.estimatedAffectedPopulation ? `<br>Population: ${escHtml(a.estimatedAffectedPopulation)}` : ''}
+      </div>` : ''}
+      ${a.emergencyActionPlan?.length ? `<div style="margin-top:3px">${a.emergencyActionPlan.slice(0,2).map((s,i)=>`<div style="font-size:.63rem;color:var(--text2)"><span style="color:var(--blue);font-weight:700">${i+1}.</span> ${escHtml(s)}</div>`).join('')}</div>` : ''}` : '';
+    return `
+    <div class="alert-item ${a.severity} ${a.acknowledged?'acknowledged':''}" id="alert-${a.id}">
+      <div class="alert-header">
+        <div class="alert-type">${TYPE_ICONS[a.disasterType]||'⚠️'} ${a.disasterType}
+          <span style="font-size:.58rem;background:${isRescue?'rgba(168,85,247,.15)':'rgba(59,130,246,.15)'};color:${isRescue?'#c084fc':'#60a5fa'};padding:1px 5px;border-radius:6px">${isRescue?'🚒 RESCUE':'👥 CITIZEN'}</span>
+        </div>
+        <span class="sev-badge ${a.severity}">${a.severity}</span>
+      </div>
+      <div class="alert-msg">${escHtml(a.message)}</div>
+      <div class="alert-meta"><span>📍 ${escHtml(a.location)}</span><span>${timeAgo(a.createdAt)}</span></div>
+      ${citizenExtra}${rescueExtra}
+      <div style="margin-top:3px">${!a.acknowledged?`<button class="btn-ack" onclick="ackAlert('${a.id}')">✓ Acknowledge</button>`:'<span style="font-size:.6rem;color:var(--text3)">✓ Acknowledged</span>'}</div>
+    </div>`;
+  }).join('');
+}
+
+async function ackAlert(id) {
+  try { await fetch('/api/alerts/'+id,{method:'PATCH'}); refreshAll(); } catch(e){}
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PREDICTIONS FEED
+// ═══════════════════════════════════════════════════════════════
+function renderPredictions(predictions) {
+  const feed = document.getElementById('predictions-feed');
+  if (!predictions.length) {
+    feed.innerHTML = '<div style="color:var(--text3);font-size:.75rem;text-align:center;padding:20px">No active predictions — monitoring all locations</div>';
+    return;
+  }
+  feed.innerHTML = predictions.map(p => {
+    const riskScore = p.riskScore || Math.round(p.confidence*100);
+    const riskColor = SEV_COLORS[p.severity] || '#64748b';
+    const impact = p.estimatedImpact || {};
+    return `
+    <div class="pred-card ${p.severity}">
+      <div class="pred-header">
+        <div class="pred-type">${TYPE_ICONS[p.type]||'⚠️'} ${p.type}</div>
+        <span class="sev-badge ${p.severity}">${p.severity.toUpperCase()}</span>
+      </div>
+      <div style="font-size:.7rem;color:var(--text2)">📍 ${escHtml(p.location)}</div>
+      <div class="risk-bar-wrap">
+        <span class="risk-bar-label">Risk</span>
+        <div class="risk-bar-track"><div class="risk-bar-fill" style="width:${riskScore}%;background:${riskColor}"></div></div>
+        <span style="font-size:.72rem;font-weight:800;color:${riskColor}">${riskScore}%</span>
+      </div>
+      <div class="risk-bar-wrap">
+        <span class="risk-bar-label">Conf</span>
+        <div class="risk-bar-track"><div class="risk-bar-fill" style="width:${Math.round(p.confidence*100)}%;background:#22c55e"></div></div>
+        <span style="font-size:.68rem;color:var(--text2)">${Math.round(p.confidence*100)}%</span>
+      </div>
+      ${p.alertMessage?`<div style="background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.18);border-radius:5px;padding:5px 8px;font-size:.67rem;color:var(--text2);line-height:1.4">${escHtml(p.alertMessage)}</div>`:''}
+      ${impact.affectedKm2?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">
+        <div style="background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:4px 7px"><div style="font-size:.55rem;color:var(--text3)">Area</div><div style="font-size:.68rem;font-weight:700">${impact.affectedKm2} km²</div></div>
+        <div style="background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:4px 7px"><div style="font-size:.55rem;color:var(--text3)">Population</div><div style="font-size:.68rem;font-weight:700">${impact.populationAtRisk}</div></div>
+        <div style="background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:4px 7px;grid-column:1/-1"><div style="font-size:.55rem;color:var(--text3)">Infrastructure</div><div style="font-size:.68rem;font-weight:700;color:${riskColor}">${impact.infrastructureRisk}</div></div>
+      </div>`:''}
+      ${p.coordination?`<div class="pred-coord"><strong>🚒 ${escHtml(p.coordination.teamName)}</strong><span>ETA: ${p.coordination.responseTimeMin}min · ${p.coordination.distanceKm}km</span>${p.coordination.safeZone?`<span>🏥 ${escHtml(p.coordination.safeZone.name)}</span>`:''}</div>`:''}
+      ${p.evacuationRecommendation?`<div class="evac-box">🚶 ${escHtml(p.evacuationRecommendation.substring(0,120))}...</div>`:''}
+      <div style="font-size:.6rem;color:var(--text3);text-align:right">Onset: ${new Date(p.predictedOnset).toLocaleTimeString()} · ${p.source}</div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TEAMS
+// ═══════════════════════════════════════════════════════════════
+function renderTeams(teams) {
+  document.getElementById('teams-feed').innerHTML = teams.map(t => `
+    <div class="team-item">
+      <div><div class="team-name">${escHtml(t.name)}</div><div class="team-type">${t.type}</div></div>
+      <span class="team-status ${t.status}">${t.status}</span>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ENV READINGS
+// ═══════════════════════════════════════════════════════════════
+async function renderEnvReadings() {
+  try {
+    const readings = await apiFetch('/api/environment/latest');
+    document.getElementById('env-feed').innerHTML = readings.map(r => `
+      <div class="env-card">
+        <div class="env-loc" title="${escHtml(r.location)}">${escHtml(r.location)}</div>
+        <div class="env-row">🌧 Rain <span>${r.rainfall?.toFixed(1)} mm/hr</span></div>
+        <div class="env-row">💧 Humidity <span>${(r.humidity||0).toFixed(1)}%</span></div>
+        <div class="env-row">🌡 Temp <span>${r.temperature?.toFixed(1)}°C</span></div>
+        <div class="env-row">💨 Wind <span>${r.windSpeed?.toFixed(1)} km/h</span></div>
+        <div class="env-row">🌍 Seismic <span>${r.seismicActivity?.toFixed(1)}</span></div>
+        ${r.stormAlert?'<div class="env-row" style="color:var(--high)">⚡ Storm Alert</div>':''}
+      </div>`).join('');
+  } catch(e) {}
+}
+// ═══════════════════════════════════════════════════════════════
+// MAP
+// ═══════════════════════════════════════════════════════════════
+let map, mapLayers = { events:[], teams:[], safeZones:[], routes:[] };
+
+function initMap() {
+  map = L.map('map',{zoomControl:true,attributionControl:false}).setView([20,78],5);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18}).addTo(map);
+  L.control.attribution({prefix:false}).addTo(map);
+}
+
+function updateMap(data) {
+  Object.values(mapLayers).flat().forEach(l => map.removeLayer(l));
+  mapLayers = { events:[], teams:[], safeZones:[], routes:[] };
+
+  // Evacuation routes
+  (data.evacuationRoutes||[]).forEach(route => {
+    if (route.waypoints?.length > 1) {
+      const line = L.polyline(route.waypoints,{color:'#f97316',weight:2,opacity:.65,dashArray:'8,5'}).addTo(map);
+      line.bindPopup(`<b>🛣 ${route.name}</b><br>Distance: ${route.distanceKm}km<br>Hazard: ${route.hazardLevel}`);
+      mapLayers.routes.push(line);
+    }
+  });
+
+  // Safe zones
+  const SZ = { hospital:{color:'#ef4444',icon:'🏥'}, school:{color:'#3b82f6',icon:'🏫'}, relief:{color:'#f97316',icon:'⛺'}, community:{color:'#22c55e',icon:'��'}, shelter:{color:'#22c55e',icon:'🏠'} };
+  (data.safeZones||[]).forEach(sz => {
+    const s = SZ[sz.type] || SZ.shelter;
+    const circle = L.circle([sz.lat,sz.lng],{radius:1200,color:s.color,fillColor:s.color,fillOpacity:.1,weight:1.5}).addTo(map);
+    const marker = L.marker([sz.lat,sz.lng],{icon:L.divIcon({className:'',html:`<div style="font-size:15px;filter:drop-shadow(0 0 4px ${s.color})">${sz.icon||s.icon}</div>`,iconSize:[20,20],iconAnchor:[10,10]})}).addTo(map);
+    const popup = `<b>${sz.icon||s.icon} ${sz.name}</b><br>Type: ${sz.type}<br>Capacity: ${sz.capacity?.toLocaleString()}`;
+    circle.bindPopup(popup); marker.bindPopup(popup);
+    mapLayers.safeZones.push(circle,marker);
+  });
+
+  // Rescue teams
+  (data.rescueTeams||[]).forEach(team => {
+    const color = team.status==='available'?'#22c55e':'#f97316';
+    const marker = L.marker([team.lat,team.lng],{icon:L.divIcon({className:'',html:`<div style="font-size:16px;filter:drop-shadow(0 0 5px ${color})">🚒</div>`,iconSize:[22,22],iconAnchor:[11,11]})}).addTo(map);
+    marker.bindPopup(`<b>${team.name}</b><br>Type: ${team.type}<br>Status: <b style="color:${color}">${team.status}</b>`);
+    mapLayers.teams.push(marker);
+  });
+
+  // Disaster events
+  (data.events||[]).forEach(event => {
+    const color = SEV_COLORS[event.severity]||'#64748b';
+    const radius = event.severity==='critical'?45000:event.severity==='high'?30000:18000;
+    const circle = L.circle([event.lat,event.lng],{radius,color,fillColor:color,fillOpacity:.15,weight:2}).addTo(map);
+    const icon = TYPE_ICONS[event.type]||'⚠️';
+    const marker = L.marker([event.lat,event.lng],{icon:L.divIcon({className:'',html:`<div style="font-size:22px;filter:drop-shadow(0 0 8px ${color})">${icon}</div>`,iconSize:[28,28],iconAnchor:[14,14]})}).addTo(map);
+    const popup = `<b>${icon} ${event.type}</b><br>Severity: <b style="color:${color}">${event.severity.toUpperCase()}</b><br>Location: ${event.location}<br>Risk: ${event.riskScore||'?'}%<br>Confidence: ${Math.round(event.confidence*100)}%<br>${event.coordination?`Team: ${event.coordination.teamName}<br>ETA: ${event.coordination.responseTimeMin}min`:'No team assigned'}`;
+    circle.bindPopup(popup); marker.bindPopup(popup);
+    mapLayers.events.push(circle,marker);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SAFE ZONES LIST
+// ═══════════════════════════════════════════════════════════════
+function renderSafeZones(zones) {
+  const SZ_COLORS = { hospital:'#ef4444', school:'#3b82f6', relief:'#f97316', community:'#22c55e', shelter:'#22c55e' };
+  document.getElementById('sz-list').innerHTML = zones.map(z => {
+    const color = SZ_COLORS[z.type]||'#64748b';
+    return `<div class="sz-item">
+      <span class="sz-icon">${z.icon||'📍'}</span>
+      <div style="flex:1;min-width:0"><div class="sz-name">${z.name}</div><div class="sz-meta">Cap: ${z.capacity?.toLocaleString()}</div></div>
+      <span class="sz-type-badge" style="background:${color}22;color:${color};border:1px solid ${color}44">${z.type}</span>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// NOTIFICATIONS
+// ═══════════════════════════════════════════════════════════════
+function showNotification(alert) {
+  const container = document.getElementById('notif-container');
+  const el = document.createElement('div');
+  el.className = `notif ${alert.severity}`;
+  const isRescue = alert.type === 'rescue';
+  el.innerHTML = `
+    <div class="notif-title">${TYPE_ICONS[alert.disasterType]||'⚠️'} ${alert.disasterType} ${alert.severity.toUpperCase()} ${isRescue?'🚒':'👥'}</div>
+    <div class="notif-body">📍 ${escHtml(alert.location)}</div>
+    ${isRescue&&alert.assignedTeam?`<div style="font-size:.68rem;color:#c084fc">🚒 ${escHtml(alert.assignedTeam)} · ETA ${alert.responseTimeMin}min</div>`:''}
+    ${!isRescue&&alert.emergencyHelpline?`<div style="font-size:.65rem;color:#60a5fa">${escHtml(alert.emergencyHelpline.substring(0,50))}</div>`:''}`;
+  container.appendChild(el);
+  setTimeout(()=>{ el.style.opacity='0'; el.style.transition='opacity .5s'; setTimeout(()=>el.remove(),500); }, 6000);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// API + REFRESH
+// ═══════════════════════════════════════════════════════════════
 async function apiFetch(url) {
   const r = await fetch(url);
-  if (!r.ok) throw new Error('HTTP ' + r.status);
+  if (!r.ok) throw new Error('HTTP '+r.status);
   return r.json();
 }
 
-// ── Refresh all data ───────────────────────────────────────────────────────
 async function refreshAll() {
   try {
     const [stats, alerts, predictions, mapData, mockStatus] = await Promise.all([
@@ -476,569 +1176,707 @@ async function refreshAll() {
       apiFetch('/api/mock/status'),
     ]);
 
+    // Save previous for delta/trend
+    STATE.prevStats = JSON.parse(JSON.stringify(STATE.stats));
+    STATE.stats = stats;
+    STATE.predictions = predictions;
+    STATE.alerts = alerts;
+    STATE.mapData = mapData;
+
+    // Update all components
     updateStats(stats);
-    updateAlertBanner(predictions);
+    updateBanner(predictions);
+    updateAllCharts();
+    renderRescueOps(predictions);
     renderAlertFeed(alerts);
     renderPredictions(predictions);
-    renderTeams(mapData.rescueTeams);
+    renderTeams(mapData.rescueTeams||[]);
     renderEnvReadings();
     updateMap(mapData);
-    updateCharts(stats, predictions);
-    renderSafeZones(mapData.safeZones);
-    updateModeBadge(mockStatus);
-    document.getElementById('cycle-counter').textContent = 'Cycle: ' + stats.ingestionCycle;
+    renderSafeZones(mapData.safeZones||[]);
 
-    // Show notifications for new alerts
-    const newAlerts = alerts.filter(a => !knownAlertIds.has(a.id) && !a.acknowledged);
-    newAlerts.slice(0, 3).forEach(a => showNotification(a));
-    newAlerts.forEach(a => knownAlertIds.add(a.id));
-  } catch (e) {
-    console.error('Refresh failed:', e);
-  }
+    // Mode badge
+    const badge = document.getElementById('mode-badge');
+    if (mockStatus.mockMode) { badge.textContent='MOCK MODE'; badge.className='mode-badge'; }
+    else { badge.textContent='LIVE'; badge.className='mode-badge live'; }
+
+    // Cycle + last update
+    document.getElementById('cycle-badge').textContent = 'Cycle: '+stats.ingestionCycle;
+    document.getElementById('last-update').textContent = 'Updated '+new Date().toLocaleTimeString();
+
+    // New alert notifications
+    const newAlerts = alerts.filter(a => !STATE.knownAlertIds.has(a.id) && !a.acknowledged);
+    newAlerts.slice(0,3).forEach(a => showNotification(a));
+    newAlerts.forEach(a => STATE.knownAlertIds.add(a.id));
+
+  } catch(e) { console.error('Refresh failed:',e); }
 }
 
-// ── Stats ──────────────────────────────────────────────────────────────────
-function updateStats(s) {
-  document.getElementById('s-critical').textContent = s.bySeverity.critical;
-  document.getElementById('s-high').textContent     = s.bySeverity.high;
-  document.getElementById('s-moderate').textContent = s.bySeverity.moderate;
-  document.getElementById('s-alerts').textContent   = s.activeAlerts;
-  document.getElementById('s-teams').textContent    = s.assignedTeams;
-  document.getElementById('s-avail').textContent    = s.availableTeams;
-}
-
-// ── Alert Banner ───────────────────────────────────────────────────────────
-function updateAlertBanner(predictions) {
-  const banner = document.getElementById('alert-banner');
-  if (!predictions.length) {
-    banner.className = 'show all-clear';
-    banner.textContent = '✅ ALL CLEAR — No active disaster threats detected';
-    return;
-  }
-  const top = predictions[0];
-  const loc = top.location;
-  if (top.severity === 'critical') {
-    banner.className = 'show critical';
-    banner.textContent = `🚨 CRITICAL RISK — ${top.type.toUpperCase()} at ${loc} | EVACUATION REQUIRED`;
-  } else if (top.severity === 'high') {
-    banner.className = 'show high';
-    banner.textContent = `⚠️ HIGH RISK — ${top.type} Warning at ${loc} | Rescue teams dispatched`;
-  } else if (top.severity === 'moderate') {
-    banner.className = 'show moderate';
-    banner.textContent = `⚠️ MODERATE RISK — ${top.type} risk detected at ${loc} | Monitor situation`;
-  } else {
-    banner.className = 'show all-clear';
-    banner.textContent = '✅ LOW RISK — Situation under monitoring';
-  }
-  banner.classList.add('show');
-}
-
-// ── Alert Feed ─────────────────────────────────────────────────────────────
-function renderAlertFeed(alerts) {
-  const feed = document.getElementById('alert-feed');
-  const recent = alerts.slice(0, 12);
-  if (!recent.length) {
-    feed.innerHTML = '<div style="color:var(--text3);font-size:.8rem;text-align:center;padding:20px">No alerts yet — monitoring active</div>';
-    return;
-  }
-  feed.innerHTML = recent.map(a => {
-    const isCitizen = a.type === 'citizen';
-    const isRescue  = a.type === 'rescue';
-    const sevColor  = SEVERITY_COLORS[a.severity] || '#8b949e';
-
-    // Citizen-specific expanded fields
-    const citizenExtra = isCitizen ? `
-      ${a.safetyPrecautions?.length ? `
-        <div style="margin-top:4px">
-          <div style="font-size:.62rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px">🛡 Safety Precautions</div>
-          ${a.safetyPrecautions.slice(0,3).map(p => `<div style="font-size:.68rem;color:var(--text2);padding-left:8px">• ${escHtml(p)}</div>`).join('')}
-        </div>` : ''}
-      ${a.evacuationInstructions ? `
-        <div style="background:rgba(63,185,80,.08);border:1px solid rgba(63,185,80,.2);border-radius:4px;padding:5px 8px;margin-top:4px;font-size:.68rem;color:#7ee787;line-height:1.4">
-          🚶 ${escHtml(a.evacuationInstructions)}
-        </div>` : ''}
-      ${a.nearbySafeZones?.length ? `
-        <div style="margin-top:4px">
-          <div style="font-size:.62rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px">🏥 Nearest Safe Zones</div>
-          ${a.nearbySafeZones.slice(0,3).map(sz => `
-            <div style="font-size:.68rem;color:var(--text2);display:flex;align-items:center;gap:4px;padding:2px 0">
-              <span>${sz.icon || '📍'}</span>
-              <span>${escHtml(sz.name)}</span>
-              <span style="color:var(--text3);margin-left:auto">${sz.type} · ${sz.capacity?.toLocaleString()}</span>
-            </div>`).join('')}
-        </div>` : ''}
-      ${a.emergencyHelpline ? `
-        <div style="background:rgba(88,166,255,.08);border:1px solid rgba(88,166,255,.2);border-radius:4px;padding:5px 8px;margin-top:4px;font-size:.68rem;color:#79c0ff">
-          ${escHtml(a.emergencyHelpline)}
-        </div>` : ''}
-      ${a.notificationsSent ? `
-        <div style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap">
-          <span style="font-size:.6rem;background:#0d2818;color:var(--green);border:1px solid var(--green);padding:2px 6px;border-radius:10px">📱 SMS: ${a.notificationsSent.sms?.recipients?.toLocaleString()}</span>
-          <span style="font-size:.6rem;background:#1a1a2e;color:var(--blue);border:1px solid var(--blue);padding:2px 6px;border-radius:10px">📧 Email: ${a.notificationsSent.email?.recipients?.toLocaleString()}</span>
-          <span style="font-size:.6rem;background:#2d1500;color:var(--orange);border:1px solid var(--orange);padding:2px 6px;border-radius:10px">🔔 Push: ${a.notificationsSent.push?.recipients?.toLocaleString()}</span>
-        </div>` : ''}
-    ` : '';
-
-    // Rescue-specific expanded fields
-    const rescueExtra = isRescue ? `
-      ${a.assignedTeam ? `
-        <div style="background:rgba(188,140,255,.08);border:1px solid rgba(188,140,255,.2);border-radius:4px;padding:6px 8px;margin-top:4px">
-          <div style="font-size:.62rem;font-weight:700;color:#bc8cff;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">🚒 Rescue Assignment</div>
-          <div style="font-size:.7rem;color:var(--text2)">Team: <strong style="color:var(--text)">${escHtml(a.assignedTeam)}</strong></div>
-          <div style="font-size:.7rem;color:var(--text2)">ETA: <strong style="color:var(--orange)">${a.responseTimeMin} min</strong></div>
-          <div style="font-size:.7rem;color:var(--text2)">Route: <strong style="color:var(--text)">${escHtml(a.safestRoute || 'Primary route')}</strong></div>
-          <div style="font-size:.7rem;color:var(--text2)">Affected: <strong style="color:var(--text)">${escHtml(a.estimatedAffectedPopulation || 'Unknown')}</strong></div>
-        </div>` : ''}
-      ${a.nearestShelters ? `
-        <div style="font-size:.68rem;color:var(--text2);margin-top:3px">🏥 Shelters: ${escHtml(a.nearestShelters)}</div>` : ''}
-      ${a.emergencyActionPlan?.length ? `
-        <div style="margin-top:4px">
-          <div style="font-size:.62rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px">📋 Action Plan</div>
-          ${a.emergencyActionPlan.slice(0,3).map((step, i) => `
-            <div style="font-size:.67rem;color:var(--text2);display:flex;gap:5px;padding:1px 0">
-              <span style="color:var(--blue);font-weight:700;flex-shrink:0">${i+1}.</span>
-              <span>${escHtml(step)}</span>
-            </div>`).join('')}
-        </div>` : ''}
-    ` : '';
-
-    return `
-    <div class="alert-item ${a.severity} ${a.acknowledged ? 'acknowledged' : ''}" id="alert-${a.id}">
-      <div class="alert-header">
-        <div class="alert-type">
-          ${TYPE_ICONS[a.disasterType] || '⚠️'} ${a.disasterType}
-          <span style="font-size:.65rem;background:${isRescue ? 'rgba(188,140,255,.15)' : 'rgba(88,166,255,.15)'};color:${isRescue ? '#bc8cff' : '#58a6ff'};padding:1px 6px;border-radius:8px;margin-left:2px">${isRescue ? '🚒 RESCUE' : '👥 CITIZEN'}</span>
-        </div>
-        <span class="severity-badge ${a.severity}">${a.severity}</span>
-      </div>
-      <div class="alert-msg">${escHtml(a.message)}</div>
-      <div class="alert-meta">
-        <span>📍 ${escHtml(a.location)}</span>
-        <span>${timeAgo(a.createdAt)}</span>
-      </div>
-      ${citizenExtra}${rescueExtra}
-      <div style="margin-top:4px">
-        ${!a.acknowledged
-          ? `<button class="btn-ack" onclick="ackAlert('${a.id}')">✓ Acknowledge</button>`
-          : '<span style="font-size:.62rem;color:var(--text3)">✓ Acknowledged</span>'}
-      </div>
-    </div>`;
-  }).join('');
-}
-
-async function ackAlert(id) {
-  try {
-    await fetch('/api/alerts/' + id, { method: 'PATCH' });
-    refreshAll();
-  } catch(e) { console.error(e); }
-}
-
-// ── Predictions ────────────────────────────────────────────────────────────
-function renderPredictions(predictions) {
-  const feed = document.getElementById('predictions-feed');
-  if (!predictions.length) {
-    feed.innerHTML = '<div style="color:var(--text3);font-size:.8rem;text-align:center;padding:20px">No active predictions — monitoring all locations</div>';
-    return;
-  }
-  feed.innerHTML = predictions.map(p => {
-    const riskScore = p.riskScore || Math.round(p.confidence * 100);
-    const riskColor = SEVERITY_COLORS[p.severity] || '#8b949e';
-    const impact = p.estimatedImpact || {};
-    return `
-    <div class="prediction-card ${p.severity}">
-      <div class="pred-header">
-        <div class="pred-type">${TYPE_ICONS[p.type] || '⚠️'} ${p.type}</div>
-        <span class="severity-badge ${p.severity}">${p.severity.toUpperCase()}</span>
-      </div>
-      <div class="pred-location">📍 ${escHtml(p.location)}</div>
-
-      <!-- Risk Score -->
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:2px">
-        <span style="font-size:.65rem;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:.05em">Risk Score</span>
-        <span style="font-size:.85rem;font-weight:800;color:${riskColor}">${riskScore}%</span>
-      </div>
-      <div style="height:6px;background:var(--border);border-radius:3px;overflow:hidden">
-        <div style="height:100%;width:${riskScore}%;background:${riskColor};border-radius:3px;transition:width .6s ease"></div>
-      </div>
-
-      <!-- AI Confidence -->
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px">
-        <span style="font-size:.65rem;color:var(--text3)">AI Confidence</span>
-        <span style="font-size:.72rem;color:var(--text2);font-weight:600">${Math.round(p.confidence*100)}% · ${p.source}</span>
-      </div>
-      <div style="height:4px;background:var(--border);border-radius:2px;overflow:hidden">
-        <div style="height:100%;width:${Math.round(p.confidence*100)}%;background:var(--green);border-radius:2px;transition:width .6s ease"></div>
-      </div>
-
-      <!-- Alert Message -->
-      ${p.alertMessage ? `<div style="background:rgba(248,81,73,.08);border:1px solid rgba(248,81,73,.2);border-radius:5px;padding:7px 9px;font-size:.72rem;color:var(--text2);line-height:1.45;margin-top:2px">${escHtml(p.alertMessage)}</div>` : ''}
-
-      <!-- Estimated Impact -->
-      ${impact.affectedKm2 ? `
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:2px">
-        <div style="background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:5px 8px">
-          <div style="font-size:.6rem;color:var(--text3);text-transform:uppercase;letter-spacing:.05em">Affected Area</div>
-          <div style="font-size:.72rem;font-weight:700;color:var(--text)">${impact.affectedKm2} km²</div>
-        </div>
-        <div style="background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:5px 8px">
-          <div style="font-size:.6rem;color:var(--text3);text-transform:uppercase;letter-spacing:.05em">Population at Risk</div>
-          <div style="font-size:.72rem;font-weight:700;color:var(--text)">${impact.populationAtRisk}</div>
-        </div>
-        <div style="background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:5px 8px;grid-column:1/-1">
-          <div style="font-size:.6rem;color:var(--text3);text-transform:uppercase;letter-spacing:.05em">Infrastructure Risk</div>
-          <div style="font-size:.72rem;font-weight:700;color:${riskColor}">${impact.infrastructureRisk}</div>
-        </div>
-      </div>` : ''}
-
-      <!-- Rescue Coordination -->
-      ${p.coordination ? `
-      <div class="pred-coord">
-        <strong>🚒 ${escHtml(p.coordination.teamName)}</strong>
-        <span>ETA: ${p.coordination.responseTimeMin} min · ${p.coordination.distanceKm} km away</span>
-        ${p.coordination.safeZone ? `<span>🏥 Safe zone: ${escHtml(p.coordination.safeZone.name)}</span>` : ''}
-      </div>` : ''}
-
-      <!-- Evacuation Recommendation -->
-      ${p.evacuationRecommendation ? `
-      <div style="background:rgba(63,185,80,.08);border:1px solid rgba(63,185,80,.2);border-radius:5px;padding:7px 9px;font-size:.7rem;color:#7ee787;line-height:1.45">
-        🚶 ${escHtml(p.evacuationRecommendation)}
-      </div>` : ''}
-
-      <!-- Top Actions -->
-      <div class="pred-actions"><strong>Response Actions:</strong>${p.actions.slice(0,2).map(a => `<div>• ${escHtml(a)}</div>`).join('')}</div>
-
-      <div style="font-size:.62rem;color:var(--text3);text-align:right">Onset: ${new Date(p.predictedOnset).toLocaleTimeString()}</div>
-    </div>`;
-  }).join('');
-}
-
-// ── Teams ──────────────────────────────────────────────────────────────────
-function renderTeams(teams) {
-  const feed = document.getElementById('teams-feed');
-  feed.innerHTML = teams.map(t => `
-    <div class="team-item">
-      <div>
-        <div class="team-name">${escHtml(t.name)}</div>
-        <div class="team-type">${t.type.toUpperCase()}</div>
-      </div>
-      <span class="team-status ${t.status}">${t.status}</span>
-    </div>
-  `).join('');
-}
-
-// ── Env readings ───────────────────────────────────────────────────────────
-async function renderEnvReadings() {
-  try {
-    const readings = await apiFetch('/api/environment/latest');
-    const feed = document.getElementById('env-feed');
-    feed.innerHTML = readings.map(r => `
-      <div class="env-card">
-        <div class="env-loc" title="${escHtml(r.location)}">${escHtml(r.location)}</div>
-        <div class="env-metrics">
-          <div class="env-metric">🌧 Rain <span>${r.rainfall.toFixed(1)} mm/hr</span></div>
-          <div class="env-metric">💧 Humidity <span>${(r.humidity||0).toFixed(1)}%</span></div>
-          <div class="env-metric">🌡 Temp <span>${r.temperature.toFixed(1)}°C</span></div>
-          <div class="env-metric">💨 Wind <span>${r.windSpeed.toFixed(1)} km/h</span></div>
-          <div class="env-metric">🌍 Seismic <span>${r.seismicActivity.toFixed(1)}</span></div>
-          ${r.stormAlert ? '<div class="env-metric" style="color:var(--orange)">⚡ Storm Alert Active</div>' : ''}
-        </div>
-      </div>
-    `).join('');
-  } catch(e) { console.error('Env readings failed:', e); }
-}
-
-// ── Map update ─────────────────────────────────────────────────────────────
-function updateMap(data) {
-  // Clear old layers
-  mapLayers.events.forEach(l => map.removeLayer(l));
-  mapLayers.teams.forEach(l => map.removeLayer(l));
-  mapLayers.safeZones.forEach(l => map.removeLayer(l));
-  mapLayers.routes.forEach(l => map.removeLayer(l));
-  mapLayers = { events: [], teams: [], safeZones: [], routes: [] };
-
-  // Evacuation routes
-  data.evacuationRoutes.forEach(route => {
-    if (route.waypoints && route.waypoints.length > 1) {
-      const line = L.polyline(route.waypoints, {
-        color: '#f0883e', weight: 3, opacity: 0.7, dashArray: '8,6'
-      }).addTo(map);
-      line.bindPopup(`<b>🛣 ${route.name}</b><br>Distance: ${route.distanceKm} km<br>Hazard: ${route.hazardLevel}`);
-      mapLayers.routes.push(line);
-    }
-  });
-
-  // Safe zones — type-specific icons and colors
-  const SZ_STYLE = {
-    hospital:  { color: '#f85149', icon: '🏥', label: 'Hospital' },
-    school:    { color: '#58a6ff', icon: '🏫', label: 'School' },
-    relief:    { color: '#f0883e', icon: '⛺', label: 'Relief Camp' },
-    community: { color: '#3fb950', icon: '🏠', label: 'Community Shelter' },
-    shelter:   { color: '#3fb950', icon: '🏠', label: 'Shelter' },
-  };
-  data.safeZones.forEach(sz => {
-    const style = SZ_STYLE[sz.type] || SZ_STYLE.shelter;
-    const circle = L.circle([sz.lat, sz.lng], {
-      radius: 1200, color: style.color, fillColor: style.color, fillOpacity: 0.12, weight: 2
-    }).addTo(map);
-    const marker = L.marker([sz.lat, sz.lng], {
-      icon: L.divIcon({ className: '', html: `<div style="font-size:16px;filter:drop-shadow(0 0 4px ${style.color})">${sz.icon || style.icon}</div>`, iconSize: [22,22], iconAnchor: [11,11] })
-    }).addTo(map);
-    const popup = `<b>${sz.icon || style.icon} ${sz.name}</b><br>Type: ${style.label}<br>Capacity: ${sz.capacity.toLocaleString()}`;
-    circle.bindPopup(popup);
-    marker.bindPopup(popup);
-    mapLayers.safeZones.push(circle, marker);
-  });
-
-  // Rescue teams
-  data.rescueTeams.forEach(team => {
-    const color = team.status === 'available' ? '#3fb950' : '#f0883e';
-    const marker = L.marker([team.lat, team.lng], {
-      icon: L.divIcon({ className: '', html: `<div style="font-size:18px;filter:drop-shadow(0 0 4px ${color})">🚒</div>`, iconSize: [24,24], iconAnchor: [12,12] })
-    }).addTo(map);
-    marker.bindPopup(`<b>${team.name}</b><br>Type: ${team.type}<br>Status: <b style="color:${color}">${team.status}</b>`);
-    mapLayers.teams.push(marker);
-  });
-
-  // Disaster events
-  data.events.forEach(event => {
-    const color = SEVERITY_COLORS[event.severity] || '#8b949e';
-    const radius = event.severity === 'critical' ? 40000 : event.severity === 'high' ? 28000 : 18000;
-    const circle = L.circle([event.lat, event.lng], {
-      radius, color, fillColor: color, fillOpacity: 0.18, weight: 2
-    }).addTo(map);
-    const icon = TYPE_ICONS[event.type] || '⚠️';
-    const marker = L.marker([event.lat, event.lng], {
-      icon: L.divIcon({ className: '', html: `<div style="font-size:22px;filter:drop-shadow(0 0 6px ${color})">${icon}</div>`, iconSize: [28,28], iconAnchor: [14,14] })
-    }).addTo(map);
-    const popup = `
-      <b>${icon} ${event.type}</b><br>
-      Severity: <b style="color:${color}">${event.severity.toUpperCase()}</b><br>
-      Location: ${event.location}<br>
-      Confidence: ${Math.round(event.confidence*100)}%<br>
-      Onset: ${new Date(event.predictedOnset).toLocaleTimeString()}<br>
-      ${event.coordination ? `Team: ${event.coordination.teamName}<br>ETA: ${event.coordination.responseTimeMin} min` : 'No team assigned'}
-    `;
-    circle.bindPopup(popup);
-    marker.bindPopup(popup);
-    mapLayers.events.push(circle, marker);
-  });
-}
-
-// ── Charts ─────────────────────────────────────────────────────────────────
-// Track previous severity counts for trend detection
-let _prevSeverity = { critical: 0, high: 0, moderate: 0, low: 0 };
-
-function updateCharts(stats, predictions) {
-  // All disaster types — always show all 5 even if count is 0
-  const ALL_TYPES = ['Flood', 'Cyclone', 'Wildfire', 'Earthquake', 'Landslide'];
-
-  // Build counts for every type (0 if not present in stats)
-  const typeCounts = {};
-  ALL_TYPES.forEach(t => typeCounts[t] = stats.byType[t] || 0);
-
-  // Update horizontal bar chart data (all 5 types always visible)
-  typeChart.data.datasets[0].data = ALL_TYPES.map(t => typeCounts[t]);
-  typeChart.update('active');
-
-  // Severity counts
-  const sev = {
-    critical: stats.bySeverity.critical || 0,
-    high:     stats.bySeverity.high     || 0,
-    moderate: stats.bySeverity.moderate || 0,
-    low:      stats.bySeverity.low      || 0,
-  };
-
-  // Determine risk trend vs previous cycle
-  const prevTotal = _prevSeverity.critical + _prevSeverity.high + _prevSeverity.moderate + _prevSeverity.low;
-  const currTotal = sev.critical + sev.high + sev.moderate + sev.low;
-  const prevScore = _prevSeverity.critical * 3 + _prevSeverity.high * 2 + _prevSeverity.moderate;
-  const currScore = sev.critical * 3 + sev.high * 2 + sev.moderate;
-  let trend = 'stable';
-  if (currScore > prevScore)      trend = 'rising';
-  else if (currScore < prevScore) trend = 'falling';
-  _prevSeverity = { ...sev };
-
-  // Update doughnut chart
-  severityChart.data.datasets[0].data = [sev.critical, sev.high, sev.moderate, sev.low];
-  severityChart.update('active');
-
-  // Render custom legend + summary
-  renderSeverityLegend(sev);
-  updateSeveritySummary(sev, trend);
-
-  // Update analytics summary panel (Events by Type section)
-  updateAnalyticsSummary(stats, typeCounts, ALL_TYPES);
-}
-
-// ── Severity legend ────────────────────────────────────────────────────────
-function renderSeverityLegend(sev) {
-  const el = document.getElementById('severity-legend');
-  if (!el) return;
-  const total = sev.critical + sev.high + sev.moderate + sev.low;
-  const items = [
-    { label: 'Critical', value: sev.critical, color: '#f85149' },
-    { label: 'High',     value: sev.high,     color: '#f0883e' },
-    { label: 'Moderate', value: sev.moderate, color: '#d29922' },
-    { label: 'Low',      value: sev.low,      color: '#3fb950' },
-  ];
-  el.innerHTML = items.map(i => {
-    const pct = total > 0 ? Math.round(i.value / total * 100) : 0;
-    return `
-      <div style="display:flex;align-items:center;gap:5px;flex:1;min-width:48%">
-        <div style="width:8px;height:8px;border-radius:50%;background:${i.color};flex-shrink:0"></div>
-        <span style="font-size:.65rem;color:var(--text2)">${i.label}</span>
-        <span style="font-size:.65rem;font-weight:700;color:${i.color};margin-left:auto">${i.value} <span style="color:var(--text3);font-weight:400">(${pct}%)</span></span>
-      </div>`;
-  }).join('');
-}
-
-// ── Severity summary ───────────────────────────────────────────────────────
-function updateSeveritySummary(sev, trend) {
-  const el = document.getElementById('severity-summary');
-  if (!el) return;
-
-  // Highest active severity
-  let highestSev = 'None';
-  let highestColor = 'var(--text3)';
-  if (sev.critical > 0)      { highestSev = 'Critical'; highestColor = '#f85149'; }
-  else if (sev.high > 0)     { highestSev = 'High';     highestColor = '#f0883e'; }
-  else if (sev.moderate > 0) { highestSev = 'Moderate'; highestColor = '#d29922'; }
-  else if (sev.low > 0)      { highestSev = 'Low';      highestColor = '#3fb950'; }
-
-  const trendIcon  = trend === 'rising' ? '📈' : trend === 'falling' ? '📉' : '➡️';
-  const trendColor = trend === 'rising' ? '#f85149' : trend === 'falling' ? '#3fb950' : '#8b949e';
-  const trendLabel = trend === 'rising' ? 'Escalating' : trend === 'falling' ? 'De-escalating' : 'Stable';
-
-  el.innerHTML = `
-    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-bottom:8px">
-      <div style="background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:6px 8px;text-align:center">
-        <div style="font-size:.58rem;color:var(--text3);text-transform:uppercase;letter-spacing:.05em">Critical</div>
-        <div style="font-size:1.3rem;font-weight:800;color:#f85149">${sev.critical}</div>
-      </div>
-      <div style="background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:6px 8px;text-align:center">
-        <div style="font-size:.58rem;color:var(--text3);text-transform:uppercase;letter-spacing:.05em">Highest</div>
-        <div style="font-size:.8rem;font-weight:700;color:${highestColor};line-height:1.6">${highestSev}</div>
-      </div>
-      <div style="background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:6px 8px;text-align:center">
-        <div style="font-size:.58rem;color:var(--text3);text-transform:uppercase;letter-spacing:.05em">Trend</div>
-        <div style="font-size:.75rem;font-weight:700;color:${trendColor};line-height:1.6">${trendIcon} ${trendLabel}</div>
-      </div>
-    </div>
-  `;
-}
-
-// ── Analytics summary ──────────────────────────────────────────────────────
-function updateAnalyticsSummary(stats, typeCounts, allTypes) {
-  const summaryEl = document.getElementById('analytics-summary');
-  if (!summaryEl) return;
-  
-  const totalEvents = stats.totalEvents || 0;
-  const criticalEvents = stats.bySeverity.critical || 0;
-  
-  // Find highest occurring type
-  let highestType = 'None';
-  let highestCount = 0;
-  allTypes.forEach(t => {
-    if (typeCounts[t] > highestCount) {
-      highestCount = typeCounts[t];
-      highestType = t;
-    }
-  });
-  
-  summaryEl.innerHTML = `
-    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px">
-      <div style="background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:6px 8px;text-align:center">
-        <div style="font-size:.6rem;color:var(--text3);text-transform:uppercase;letter-spacing:.05em">Total Events</div>
-        <div style="font-size:1.3rem;font-weight:800;color:var(--blue)">${totalEvents}</div>
-      </div>
-      <div style="background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:6px 8px;text-align:center">
-        <div style="font-size:.6rem;color:var(--text3);text-transform:uppercase;letter-spacing:.05em">Critical</div>
-        <div style="font-size:1.3rem;font-weight:800;color:var(--critical)">${criticalEvents}</div>
-      </div>
-      <div style="background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:6px 8px;text-align:center">
-        <div style="font-size:.6rem;color:var(--text3);text-transform:uppercase;letter-spacing:.05em">Top Type</div>
-        <div style="font-size:.85rem;font-weight:700;color:var(--text)">${TYPE_ICONS[highestType] || ''} ${highestType}</div>
-      </div>
-    </div>
-  `;
-}
-
-// ── Safe zones list ────────────────────────────────────────────────────────
-function renderSafeZones(zones) {
-  const list = document.getElementById('safe-zones-list');
-  const SZ_COLORS = { hospital: '#f85149', school: '#58a6ff', relief: '#f0883e', community: '#3fb950', shelter: '#3fb950' };
-  list.innerHTML = zones.map(z => {
-    const color = SZ_COLORS[z.type] || '#8b949e';
-    return `
-    <div style="background:var(--bg);border:1px solid var(--border);border-left:3px solid ${color};border-radius:6px;padding:7px 10px">
-      <div style="font-size:.75rem;font-weight:600">${z.icon || '📍'} ${z.name}</div>
-      <div style="font-size:.65rem;color:var(--text2);display:flex;justify-content:space-between;margin-top:2px">
-        <span style="color:${color};text-transform:capitalize">${z.type}</span>
-        <span>Cap: ${z.capacity.toLocaleString()}</span>
-      </div>
-    </div>`;
-  }).join('');
-}
-
-// ── Notifications ──────────────────────────────────────────────────────────
-function showNotification(alert) {
-  const container = document.getElementById('notif-container');
-  const el = document.createElement('div');
-  el.className = `notif ${alert.severity}`;
-  const isRescue = alert.type === 'rescue';
-  el.innerHTML = `
-    <div class="notif-title">${TYPE_ICONS[alert.disasterType] || '⚠️'} ${alert.disasterType} ${alert.severity.toUpperCase()} ${isRescue ? '🚒' : '👥'}</div>
-    <div class="notif-body">📍 ${escHtml(alert.location)}</div>
-    ${isRescue && alert.assignedTeam ? `<div style="font-size:.7rem;color:#bc8cff">🚒 ${escHtml(alert.assignedTeam)} dispatched · ETA ${alert.responseTimeMin}min</div>` : ''}
-    ${!isRescue && alert.emergencyHelpline ? `<div style="font-size:.68rem;color:#79c0ff">${escHtml(alert.emergencyHelpline.substring(0,50))}</div>` : ''}
-  `;
-  container.appendChild(el);
-  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .5s'; setTimeout(() => el.remove(), 500); }, 6000);
-}
-
-// ── Mode badge ─────────────────────────────────────────────────────────────
-function updateModeBadge(status) {
-  const badge = document.getElementById('mode-badge');
-  if (status.mockMode) {
-    badge.textContent = 'MOCK MODE';
-    badge.className = 'mode-badge mock';
-  } else {
-    badge.textContent = 'LIVE';
-    badge.className = 'mode-badge';
-  }
-}
-
-// ── Tab switching ──────────────────────────────────────────────────────────
+// ═══════════════════════════════════════════════════════════════
+// TABS
+// ═══════════════════════════════════════════════════════════════
 function switchTab(name) {
   document.querySelectorAll('.tab-btn').forEach((b,i) => {
-    const tabs = ['alerts','predictions','teams','env'];
-    b.classList.toggle('active', tabs[i] === name);
+    b.classList.toggle('active', ['alerts','predictions','priority','teams','env'][i] === name);
   });
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-  document.getElementById('tab-' + name).classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+  if (name === 'priority') loadPriorityQueue();
 }
 
-// ── Utilities ──────────────────────────────────────────────────────────────
+// ═══════════════════════════════════════════════════════════════
+// UTILITIES
+// ═══════════════════════════════════════════════════════════════
 function escHtml(s) {
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 function timeAgo(iso) {
-  const diff = Math.floor((Date.now() - new Date(iso)) / 1000);
-  if (diff < 60) return diff + 's ago';
-  if (diff < 3600) return Math.floor(diff/60) + 'm ago';
-  return Math.floor(diff/3600) + 'h ago';
+  const d = Math.floor((Date.now()-new Date(iso))/1000);
+  if (d<60) return d+'s ago';
+  if (d<3600) return Math.floor(d/60)+'m ago';
+  return Math.floor(d/3600)+'h ago';
 }
 
-// ── Init ───────────────────────────────────────────────────────────────────
+// ═══════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════
 document.addEventListener('DOMContentLoaded', () => {
   initMap();
   initCharts();
   refreshAll();
-  // Auto-refresh every 30 seconds
-  refreshTimer = setInterval(refreshAll, 10000);
+  setInterval(refreshAll, 10000);
+});
+// ═══════════════════════════════════════════════════════════════
+// SOS EMERGENCY SYSTEM
+// ═══════════════════════════════════════════════════════════════
+const SOS_STATE = {
+  selectedType: null,
+  selectedSev: 'critical',
+  gpsLat: null,
+  gpsLng: null,
+  gpsName: 'Unknown location',
+  offlineQueue: JSON.parse(localStorage.getItem('sos_offline_queue') || '[]'),
+  isOnline: navigator.onLine,
+};
+
+// ── Open / Close panel ─────────────────────────────────────────
+function openSOS() {
+  document.getElementById('sos-panel').style.right = '0';
+  document.getElementById('sos-overlay').style.display = 'block';
+  detectGPS();
+  loadSOSReports();
+  renderOfflineQueue();
+  updateOnlineStatus();
+}
+function closeSOS() {
+  document.getElementById('sos-panel').style.right = '-420px';
+  document.getElementById('sos-overlay').style.display = 'none';
+}
+
+// ── GPS detection ──────────────────────────────────────────────
+function detectGPS() {
+  const gpsText = document.getElementById('sos-gps-text');
+  const gpsIcon = document.getElementById('sos-gps-icon');
+  if (!navigator.geolocation) {
+    gpsText.textContent = 'GPS not available — using default location';
+    SOS_STATE.gpsLat = 20.0; SOS_STATE.gpsLng = 78.0;
+    return;
+  }
+  gpsText.textContent = 'Detecting your location...';
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      SOS_STATE.gpsLat = pos.coords.latitude;
+      SOS_STATE.gpsLng = pos.coords.longitude;
+      SOS_STATE.gpsName = `${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`;
+      gpsIcon.textContent = '✅';
+      gpsText.textContent = `Location captured: ${SOS_STATE.gpsName}`;
+      document.getElementById('sos-gps-bar').style.borderColor = 'rgba(34,197,94,.3)';
+      document.getElementById('sos-gps-bar').style.background = 'rgba(34,197,94,.08)';
+      document.getElementById('sos-gps-bar').style.color = '#4ade80';
+    },
+    () => {
+      SOS_STATE.gpsLat = 20.0; SOS_STATE.gpsLng = 78.0;
+      SOS_STATE.gpsName = 'Location unavailable (using default)';
+      gpsIcon.textContent = '⚠️';
+      gpsText.textContent = SOS_STATE.gpsName;
+    },
+    { timeout: 8000, enableHighAccuracy: true }
+  );
+}
+
+// ── Type / Severity selection ──────────────────────────────────
+function selectSOSType(btn) {
+  document.querySelectorAll('.sos-type-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  SOS_STATE.selectedType = btn.dataset.type;
+}
+function selectSOSSev(btn) {
+  document.querySelectorAll('.sos-sev-btn').forEach(b => {
+    b.classList.remove('active');
+    b.style.borderColor = 'rgba(255,255,255,.1)';
+    b.style.background = 'rgba(255,255,255,.04)';
+    b.style.color = '#94a3b8';
+  });
+  btn.classList.add('active');
+  SOS_STATE.selectedSev = btn.dataset.sev;
+}
+
+// ── Submit SOS ─────────────────────────────────────────────────
+async function submitSOS() {
+  if (!SOS_STATE.selectedType) {
+    alert('Please select an emergency type first.');
+    return;
+  }
+  const btn = document.getElementById('sos-submit-btn');
+  btn.disabled = true;
+  btn.textContent = '⏳ Sending SOS...';
+
+  const payload = {
+    type:         SOS_STATE.selectedType,
+    severity:     SOS_STATE.selectedSev,
+    lat:          SOS_STATE.gpsLat || 20.0,
+    lng:          SOS_STATE.gpsLng || 78.0,
+    locationName: SOS_STATE.gpsName,
+    description:  document.getElementById('sos-desc').value.trim(),
+    timestamp:    new Date().toISOString(),
+  };
+
+  if (!SOS_STATE.isOnline) {
+    // Store offline
+    SOS_STATE.offlineQueue.push({ ...payload, offlineId: Date.now() });
+    localStorage.setItem('sos_offline_queue', JSON.stringify(SOS_STATE.offlineQueue));
+    renderOfflineQueue();
+    btn.disabled = false;
+    btn.textContent = '🆘 SEND SOS NOW';
+    showSOSToast('📵 Offline — SOS saved locally. Will sync when connected.', 'warning');
+    return;
+  }
+
+  try {
+    const r = await fetch('/api/sos', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const report = await r.json();
+    showSOSToast(`✅ SOS sent! ${report.assignedTeam ? `Team ${report.assignedTeam.name} assigned · ETA ${report.assignedTeam.etaMin}min` : 'Help is on the way.'}`, 'success');
+    simulateSMSNotification(report);
+    document.getElementById('sos-desc').value = '';
+    document.querySelectorAll('.sos-type-btn').forEach(b => b.classList.remove('selected'));
+    SOS_STATE.selectedType = null;
+    loadSOSReports();
+  } catch (e) {
+    // Network failed — queue offline
+    SOS_STATE.offlineQueue.push({ ...payload, offlineId: Date.now() });
+    localStorage.setItem('sos_offline_queue', JSON.stringify(SOS_STATE.offlineQueue));
+    renderOfflineQueue();
+    showSOSToast('📵 Network error — SOS saved offline. Will sync automatically.', 'warning');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '🆘 SEND SOS NOW';
+  }
+}
+
+// ── Offline queue ──────────────────────────────────────────────
+function renderOfflineQueue() {
+  const q = SOS_STATE.offlineQueue;
+  const container = document.getElementById('sos-offline-queue');
+  const list = document.getElementById('sos-queue-list');
+  const badge = document.getElementById('sos-queue-badge');
+  if (q.length === 0) {
+    container.style.display = 'none';
+    badge.style.display = 'none';
+    return;
+  }
+  container.style.display = 'block';
+  badge.style.display = 'inline';
+  badge.textContent = `${q.length} pending`;
+  list.innerHTML = q.map((item, i) => `
+    <div style="background:rgba(234,179,8,.06);border:1px solid rgba(234,179,8,.2);border-radius:6px;padding:7px 10px;display:flex;align-items:center;justify-content:space-between">
+      <div>
+        <div style="font-size:.72rem;font-weight:700;color:#fbbf24">${item.type} · ${item.severity}</div>
+        <div style="font-size:.62rem;color:#94a3b8">${new Date(item.timestamp).toLocaleTimeString()}</div>
+      </div>
+      <button onclick="removeOfflineItem(${i})" style="background:none;border:none;color:#64748b;cursor:pointer;font-size:.8rem">✕</button>
+    </div>`).join('');
+}
+
+function removeOfflineItem(idx) {
+  SOS_STATE.offlineQueue.splice(idx, 1);
+  localStorage.setItem('sos_offline_queue', JSON.stringify(SOS_STATE.offlineQueue));
+  renderOfflineQueue();
+}
+
+async function syncOfflineQueue() {
+  if (!SOS_STATE.isOnline) { showSOSToast('Still offline — cannot sync yet.', 'warning'); return; }
+  const queue = [...SOS_STATE.offlineQueue];
+  let synced = 0;
+  for (const item of queue) {
+    try {
+      await fetch('/api/sos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(item) });
+      synced++;
+    } catch(e) { break; }
+  }
+  SOS_STATE.offlineQueue = SOS_STATE.offlineQueue.slice(synced);
+  localStorage.setItem('sos_offline_queue', JSON.stringify(SOS_STATE.offlineQueue));
+  renderOfflineQueue();
+  if (synced > 0) { showSOSToast(`✅ Synced ${synced} offline SOS report${synced>1?'s':''}`, 'success'); loadSOSReports(); }
+}
+
+// ── Load & render SOS reports ──────────────────────────────────
+async function loadSOSReports() {
+  try {
+    const reports = await apiFetch('/api/sos');
+    const list = document.getElementById('sos-reports-list');
+    if (!reports.length) {
+      list.innerHTML = '<div style="font-size:.72rem;color:#475569;text-align:center;padding:12px">No SOS reports yet</div>';
+      return;
+    }
+    list.innerHTML = reports.slice(0, 8).map(r => {
+      const statusLabels = {
+        received: 'Received', team_assigned: 'Team Assigned',
+        dispatched: 'Dispatched', evacuation_in_progress: 'Evacuating', rescued: 'Rescued ✓'
+      };
+      return `
+      <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:5px">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <span style="font-size:.78rem;font-weight:700;color:#e2e8f0">${r.type}</span>
+          <span class="sos-status-badge ${r.status}">${statusLabels[r.status]||r.status}</span>
+        </div>
+        <div style="font-size:.65rem;color:#64748b">📍 ${escHtml(r.locationName)} · ${new Date(r.timestamp).toLocaleTimeString()}</div>
+        ${r.assignedTeam ? `<div style="font-size:.67rem;color:#c084fc">🚒 ${escHtml(r.assignedTeam.name)} · ETA ${r.assignedTeam.etaMin}min</div>` : ''}
+        ${r.nearestSafeZone ? `<div style="font-size:.65rem;color:#4ade80">🏥 ${escHtml(r.nearestSafeZone.name)} (${r.nearestSafeZone.distanceKm}km)</div>` : ''}
+        ${r.smsSent ? `<div style="font-size:.62rem;color:#60a5fa">📱 SMS sent to ${escHtml(r.smsSent.to)}</div>` : ''}
+        <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:2px">
+          ${['team_assigned','dispatched','evacuation_in_progress','rescued'].map(s => `
+            <button onclick="updateSOSStatus('${r.id}','${s}')" style="font-size:.58rem;padding:2px 7px;border-radius:6px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:#64748b;cursor:pointer;transition:all .15s" onmouseover="this.style.color='#e2e8f0'" onmouseout="this.style.color='#64748b'">${s.replace(/_/g,' ')}</button>`).join('')}
+        </div>
+      </div>`;
+    }).join('');
+  } catch(e) {}
+}
+
+async function updateSOSStatus(id, status) {
+  try {
+    await fetch(`/api/sos/${id}/status`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status }) });
+    loadSOSReports();
+  } catch(e) {}
+}
+
+// ── SMS simulation ─────────────────────────────────────────────
+function simulateSMSNotification(report) {
+  const container = document.getElementById('notif-container');
+  const el = document.createElement('div');
+  el.className = 'notif critical';
+  el.innerHTML = `
+    <div class="notif-title">📱 SMS Sent — Emergency Alert</div>
+    <div class="notif-body">To: 112 Emergency Services</div>
+    <div style="font-size:.67rem;color:#94a3b8">${report.type} at ${escHtml(report.locationName)}</div>
+    ${report.assignedTeam ? `<div style="font-size:.67rem;color:#c084fc">🚒 ${escHtml(report.assignedTeam.name)} dispatched</div>` : ''}`;
+  container.appendChild(el);
+  setTimeout(() => { el.style.opacity='0'; el.style.transition='opacity .5s'; setTimeout(()=>el.remove(),500); }, 7000);
+}
+
+// ── SOS toast ──────────────────────────────────────────────────
+function showSOSToast(msg, type) {
+  const container = document.getElementById('notif-container');
+  const el = document.createElement('div');
+  el.className = `notif ${type === 'success' ? 'low' : type === 'warning' ? 'moderate' : 'critical'}`;
+  el.innerHTML = `<div class="notif-title">${msg}</div>`;
+  container.appendChild(el);
+  setTimeout(() => { el.style.opacity='0'; el.style.transition='opacity .5s'; setTimeout(()=>el.remove(),500); }, 5000);
+}
+
+// ── Online / offline detection ─────────────────────────────────
+function updateOnlineStatus() {
+  SOS_STATE.isOnline = navigator.onLine;
+  const badge = document.getElementById('sos-offline-badge');
+  badge.style.display = SOS_STATE.isOnline ? 'none' : 'inline';
+}
+window.addEventListener('online',  () => { updateOnlineStatus(); syncOfflineQueue(); });
+window.addEventListener('offline', () => { updateOnlineStatus(); });
+
+// Auto-sync on load if there's a queue
+window.addEventListener('load', () => {
+  if (SOS_STATE.offlineQueue.length > 0 && navigator.onLine) {
+    setTimeout(syncOfflineQueue, 3000);
+  }
+});
+// ═══════════════════════════════════════════════════════════════
+// DRONE SURVEILLANCE SYSTEM
+// ═══════════════════════════════════════════════════════════════
+const DRONE_STATE = {
+  drones: [],
+  activeDroneId: null,
+  scanInterval: null,
+};
+
+const DRONE_FLEET = [
+  { id: 'dr-1', name: 'Eagle-1',   type: 'Surveillance', battery: 92, lat: 13.09, lng: 80.28, status: 'idle',     camera: 'HD 4K', altitude: 120, speed: 0 },
+  { id: 'dr-2', name: 'Hawk-2',    type: 'Search & Rescue', battery: 78, lat: 22.58, lng: 88.37, status: 'idle',  camera: 'Thermal IR', altitude: 80, speed: 0 },
+  { id: 'dr-3', name: 'Falcon-3',  type: 'Mapping',      battery: 65, lat: 28.71, lng: 77.11, status: 'idle',     camera: 'Multispectral', altitude: 200, speed: 0 },
+  { id: 'dr-4', name: 'Condor-4',  type: 'Rescue Relay', battery: 88, lat: 34.09, lng: 74.81, status: 'idle',     camera: 'Night Vision', altitude: 150, speed: 0 },
+  { id: 'dr-5', name: 'Osprey-5',  type: 'Surveillance', battery: 55, lat: 15.32, lng: 75.72, status: 'charging', camera: 'HD 4K', altitude: 0, speed: 0 },
+  { id: 'dr-6', name: 'Kestrel-6', type: 'Search & Rescue', battery: 97, lat: 19.08, lng: 72.89, status: 'idle', camera: 'Thermal IR', altitude: 100, speed: 0 },
+];
+
+// Simulated scan findings per disaster type
+const SCAN_FINDINGS = {
+  Flood:      ['Rising water levels detected in residential zones', 'Submerged road network identified', 'Stranded vehicles on highway NH-45', 'Flooded agricultural fields — 2.3 km²'],
+  Wildfire:   ['Active fire front advancing NE at ~2 km/hr', 'Smoke plume height: 800m', 'Ember spotting detected 500m ahead of fire line', 'Firebreak opportunity identified at ridge line'],
+  Cyclone:    ['Wind damage to structures in coastal sector', 'Storm surge encroaching 300m inland', 'Debris field blocking evacuation route ER-6', 'Eye wall approaching — 45 min ETA'],
+  Earthquake: ['Structural collapse detected — 3 buildings', 'Landslide blocking mountain road', 'Gas leak signature detected near industrial zone', 'Bridge integrity compromised'],
+  Landslide:  ['Debris flow covering 1.2 km of road', 'Secondary slide risk on northern slope', 'Isolated community — road access cut off'],
+};
+
+const DETECTION_SCENARIOS = [
+  { count: 3, location: 'Rooftop cluster, Sector 4', confidence: 94, priority: 'critical' },
+  { count: 1, location: 'Flooded basement, Market St', confidence: 87, priority: 'high' },
+  { count: 7, location: 'Hillside community, Zone B', confidence: 91, priority: 'critical' },
+  { count: 2, location: 'Collapsed building, Block 12', confidence: 78, priority: 'high' },
+  { count: 4, location: 'Stranded on highway overpass', confidence: 96, priority: 'critical' },
+  { count: 0, location: 'Sector cleared', confidence: 99, priority: 'low' },
+];
+
+// ── Open / Close ───────────────────────────────────────────────
+function openDrone() {
+  DRONE_STATE.drones = JSON.parse(JSON.stringify(DRONE_FLEET));
+  document.getElementById('drone-panel').style.left = '0';
+  document.getElementById('drone-overlay').style.display = 'block';
+  renderDroneFleet();
+  updateDroneActiveBadge();
+}
+function closeDrone() {
+  document.getElementById('drone-panel').style.left = '-480px';
+  document.getElementById('drone-overlay').style.display = 'none';
+  if (DRONE_STATE.scanInterval) { clearInterval(DRONE_STATE.scanInterval); DRONE_STATE.scanInterval = null; }
+}
+
+// ── Render fleet grid ──────────────────────────────────────────
+function renderDroneFleet() {
+  const grid = document.getElementById('drone-fleet-grid');
+  grid.innerHTML = DRONE_STATE.drones.map(d => {
+    const battColor = d.battery > 60 ? '#22c55e' : d.battery > 30 ? '#eab308' : '#ef4444';
+    const statusLabels = { idle:'Idle', scanning:'Scanning', deployed:'Deployed', returning:'Returning', charging:'Charging' };
+    return `
+    <div class="drone-card ${DRONE_STATE.activeDroneId === d.id ? 'active-drone' : ''} ${d.status === 'scanning' ? 'scanning' : ''}" onclick="selectDrone('${d.id}')">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:.78rem;font-weight:700;color:#e2e8f0">${d.name}</span>
+        <div class="drone-status-dot ${d.status}"></div>
+      </div>
+      <div style="font-size:.62rem;color:#64748b">${d.type}</div>
+      <div style="font-size:.62rem;color:#64748b">${d.camera}</div>
+      <div style="display:flex;align-items:center;gap:5px;margin-top:3px">
+        <div style="flex:1;height:3px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden">
+          <div style="height:100%;width:${d.battery}%;background:${battColor};border-radius:2px;transition:width .5s"></div>
+        </div>
+        <span style="font-size:.6rem;color:${battColor};font-weight:700">${d.battery}%</span>
+      </div>
+      <div style="font-size:.6rem;color:#475569;margin-top:2px">${statusLabels[d.status]||d.status} ${d.altitude > 0 ? `· ${d.altitude}m` : ''}</div>
+      ${d.status === 'idle' || d.status === 'returning' ? `<button onclick="event.stopPropagation();deployDrone('${d.id}')" style="margin-top:5px;width:100%;padding:4px;border-radius:5px;border:1px solid rgba(6,182,212,.3);background:rgba(6,182,212,.08);color:#22d3ee;font-size:.6rem;font-weight:700;cursor:pointer">▶ Deploy</button>` : ''}
+      ${d.status === 'scanning' || d.status === 'deployed' ? `<button onclick="event.stopPropagation();recallDrone('${d.id}')" style="margin-top:5px;width:100%;padding:4px;border-radius:5px;border:1px solid rgba(234,179,8,.3);background:rgba(234,179,8,.08);color:#fbbf24;font-size:.6rem;font-weight:700;cursor:pointer">⏹ Recall</button>` : ''}
+    </div>`;
+  }).join('');
+
+  // Update mini summary in right panel
+  renderDroneMiniSummary();
+}
+
+function renderDroneMiniSummary() {
+  const el = document.getElementById('drone-mini-summary');
+  if (!el) return;
+  const active   = DRONE_STATE.drones.filter(d => ['scanning','deployed'].includes(d.status)).length;
+  const idle     = DRONE_STATE.drones.filter(d => d.status === 'idle').length;
+  const charging = DRONE_STATE.drones.filter(d => d.status === 'charging').length;
+  el.innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px">
+      <div style="background:rgba(6,182,212,.08);border:1px solid rgba(6,182,212,.2);border-radius:6px;padding:6px;text-align:center">
+        <div style="font-size:1.1rem;font-weight:800;color:#22d3ee">${active}</div>
+        <div style="font-size:.58rem;color:#475569;text-transform:uppercase">Active</div>
+      </div>
+      <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:6px;padding:6px;text-align:center">
+        <div style="font-size:1.1rem;font-weight:800;color:#94a3b8">${idle}</div>
+        <div style="font-size:.58rem;color:#475569;text-transform:uppercase">Idle</div>
+      </div>
+      <div style="background:rgba(168,85,247,.08);border:1px solid rgba(168,85,247,.2);border-radius:6px;padding:6px;text-align:center">
+        <div style="font-size:1.1rem;font-weight:800;color:#c084fc">${charging}</div>
+        <div style="font-size:.58rem;color:#475569;text-transform:uppercase">Charging</div>
+      </div>
+    </div>`;
+}
+
+function updateDroneActiveBadge() {
+  const active = DRONE_STATE.drones.filter(d => ['scanning','deployed'].includes(d.status)).length;
+  document.getElementById('drone-active-badge').textContent = `${active} Active`;
+}
+
+// ── Select drone (show feed) ───────────────────────────────────
+function selectDrone(id) {
+  DRONE_STATE.activeDroneId = id;
+  const drone = DRONE_STATE.drones.find(d => d.id === id);
+  if (!drone) return;
+  renderDroneFleet();
+
+  const feedContent = document.getElementById('drone-feed-content');
+  const scanLine    = document.getElementById('drone-scan-line');
+  const feedLoc     = document.getElementById('drone-feed-location');
+  const feedStatus  = document.getElementById('drone-feed-status');
+
+  feedLoc.textContent    = `${drone.name} · ${drone.camera}`;
+  feedStatus.textContent = `Alt: ${drone.altitude}m · Batt: ${drone.battery}%`;
+
+  if (drone.status === 'scanning' || drone.status === 'deployed') {
+    scanLine.style.display = 'block';
+    feedContent.innerHTML = `
+      <div style="font-size:1.8rem;animation:drone-fly 2s ease-in-out infinite">🚁</div>
+      <div style="font-size:.75rem;color:#22d3ee;font-weight:700;margin-top:6px">${drone.name} — LIVE FEED</div>
+      <div style="font-size:.62rem;color:#06b6d4;margin-top:3px">📡 Streaming · ${drone.camera}</div>
+      <div style="font-size:.6rem;color:#475569;margin-top:2px">Alt: ${drone.altitude}m · ${drone.type}</div>`;
+  } else if (drone.status === 'charging') {
+    scanLine.style.display = 'none';
+    feedContent.innerHTML = `<div style="font-size:2rem">🔋</div><div style="font-size:.75rem;color:#a855f7;font-weight:700;margin-top:6px">${drone.name} — Charging</div><div style="font-size:.62rem;color:#64748b">Battery: ${drone.battery}%</div>`;
+  } else {
+    scanLine.style.display = 'none';
+    feedContent.innerHTML = `<div style="font-size:2rem">🚁</div><div style="font-size:.75rem;color:#94a3b8;font-weight:700;margin-top:6px">${drone.name} — Standby</div><div style="font-size:.62rem;color:#475569">Deploy to activate feed</div>`;
+  }
+}
+
+// ── Deploy / Recall ────────────────────────────────────────────
+function deployDrone(id) {
+  const drone = DRONE_STATE.drones.find(d => d.id === id);
+  if (!drone) return;
+  drone.status   = 'scanning';
+  drone.altitude = 100 + Math.floor(Math.random() * 150);
+  drone.speed    = 40 + Math.floor(Math.random() * 30);
+  renderDroneFleet();
+  updateDroneActiveBadge();
+  selectDrone(id);
+  // Run scan after 2s
+  setTimeout(() => runAerialScan(id), 2000);
+}
+
+function recallDrone(id) {
+  const drone = DRONE_STATE.drones.find(d => d.id === id);
+  if (!drone) return;
+  drone.status   = 'returning';
+  drone.altitude = 0;
+  drone.speed    = 0;
+  renderDroneFleet();
+  updateDroneActiveBadge();
+  if (DRONE_STATE.activeDroneId === id) selectDrone(id);
+  setTimeout(() => {
+    drone.status = 'idle';
+    drone.battery = Math.max(10, drone.battery - Math.floor(Math.random() * 15));
+    renderDroneFleet();
+    updateDroneActiveBadge();
+  }, 3000);
+}
+
+function deployAllDrones() {
+  DRONE_STATE.drones.forEach(d => {
+    if (d.status === 'idle') deployDrone(d.id);
+  });
+}
+
+// ── Aerial scan simulation ─────────────────────────────────────
+function runAerialScan(droneId) {
+  const drone = DRONE_STATE.drones.find(d => d.id === droneId);
+  if (!drone || drone.status !== 'scanning') return;
+
+  // Get active disaster types from STATE
+  const activeTypes = (STATE.predictions || []).map(p => p.type);
+  const scanType    = activeTypes.length > 0 ? activeTypes[Math.floor(Math.random() * activeTypes.length)] : 'Flood';
+  const findings    = SCAN_FINDINGS[scanType] || SCAN_FINDINGS.Flood;
+
+  // Render scan results
+  const resultsEl = document.getElementById('drone-scan-results');
+  resultsEl.innerHTML = `
+    <div style="background:rgba(6,182,212,.06);border:1px solid rgba(6,182,212,.2);border-radius:7px;padding:9px 11px;margin-bottom:4px">
+      <div style="font-size:.7rem;font-weight:700;color:#22d3ee;margin-bottom:5px">📡 ${drone.name} — ${scanType} Scan Complete</div>
+      ${findings.map(f => `<div style="font-size:.67rem;color:#94a3b8;padding:2px 0;display:flex;gap:6px"><span style="color:#06b6d4;flex-shrink:0">▸</span>${f}</div>`).join('')}
+      <div style="font-size:.6rem;color:#475569;margin-top:5px">Scanned at ${new Date().toLocaleTimeString()} · Coverage: ${(2 + Math.random() * 8).toFixed(1)} km²</div>
+    </div>`;
+
+  // Trapped citizen detection
+  const detection = DETECTION_SCENARIOS[Math.floor(Math.random() * DETECTION_SCENARIOS.length)];
+  renderDetections(drone, detection);
+
+  // AI rescue recommendations
+  renderRecommendations(drone, scanType, detection);
+
+  // Drain battery slightly
+  drone.battery = Math.max(5, drone.battery - Math.floor(Math.random() * 8 + 2));
+  drone.status  = 'deployed';
+  renderDroneFleet();
+  updateDroneActiveBadge();
+  if (DRONE_STATE.activeDroneId === droneId) selectDrone(droneId);
+}
+
+function renderDetections(drone, detection) {
+  const el = document.getElementById('drone-detections');
+  if (detection.count === 0) {
+    el.innerHTML = `<div style="background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.2);border-radius:7px;padding:9px 11px;font-size:.7rem;color:#4ade80">✅ ${drone.name}: No trapped civilians detected in scan area</div>`;
+    return;
+  }
+  const prioColor = detection.priority === 'critical' ? '#ef4444' : detection.priority === 'high' ? '#f97316' : '#eab308';
+  el.innerHTML = `
+    <div class="detection-card">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:.75rem;font-weight:700;color:#f87171">🆘 ${detection.count} Civilian${detection.count>1?'s':''} Detected</span>
+        <span style="font-size:.6rem;background:${prioColor}22;color:${prioColor};border:1px solid ${prioColor}44;padding:2px 7px;border-radius:8px;font-weight:700">${detection.priority.toUpperCase()}</span>
+      </div>
+      <div style="font-size:.68rem;color:#94a3b8">📍 ${detection.location}</div>
+      <div style="font-size:.65rem;color:#64748b">AI Confidence: ${detection.confidence}% · Detected by ${drone.name}</div>
+      <div style="display:flex;align-items:center;gap:5px;margin-top:4px">
+        <div style="flex:1;height:3px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden">
+          <div style="height:100%;width:${detection.confidence}%;background:${prioColor};border-radius:2px"></div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderRecommendations(drone, scanType, detection) {
+  const el = document.getElementById('drone-recommendations');
+  const activeTeam = (STATE.mapData?.rescueTeams || []).find(t => t.status === 'available');
+  const recs = [
+    { title: 'Immediate Rescue Priority', body: detection.count > 0 ? `Deploy ground team to ${detection.location} — ${detection.count} civilian${detection.count>1?'s':''} require immediate assistance` : 'No immediate rescue required in scanned area' },
+    { title: 'Safest Evacuation Corridor', body: `${drone.name} thermal imaging confirms Route ER-${Math.ceil(Math.random()*6)} is clear of hazards — recommend as primary evacuation path` },
+    { title: 'Fastest Response Team', body: activeTeam ? `${activeTeam.name} is nearest available unit — estimated deployment time: ${5 + Math.floor(Math.random()*10)} minutes` : 'All teams currently assigned — request mutual aid' },
+    { title: 'Aerial Support Action', body: `Continue ${scanType.toLowerCase()} monitoring at ${drone.altitude}m altitude — expand scan radius to ${(3 + Math.random()*5).toFixed(1)} km²` },
+  ];
+  el.innerHTML = recs.map(r => `
+    <div class="rec-card">
+      <strong>▸ ${r.title}</strong>${r.body}
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// AI RESCUE PRIORITY QUEUE
+// ═══════════════════════════════════════════════════════════════
+async function loadPriorityQueue() {
+  try {
+    const data = await apiFetch('/api/rescue-priority');
+    renderPrioritySummary(data.summary);
+    renderPriorityFeed(data.queue);
+  } catch(e) { console.error('Priority queue failed:', e); }
+}
+
+function renderPrioritySummary(s) {
+  const el = document.getElementById('priority-summary');
+  if (!el) return;
+  const totalPop = s.totalPopulation >= 1000
+    ? `${(s.totalPopulation/1000).toFixed(1)}K`
+    : String(s.totalPopulation);
+  el.innerHTML = `
+    <div class="stat-card critical"><span class="stat-label">🔴 Critical</span><span class="stat-value">${s.critical}</span></div>
+    <div class="stat-card high"><span class="stat-label">🟠 High</span><span class="stat-value">${s.high}</span></div>
+    <div class="stat-card blue"><span class="stat-label">📋 Total Items</span><span class="stat-value">${s.total}</span></div>
+    <div class="stat-card purple"><span class="stat-label">👥 At Risk</span><span class="stat-value">${totalPop}</span></div>`;
+}
+
+function renderPriorityFeed(queue) {
+  const feed = document.getElementById('priority-feed');
+  if (!queue.length) {
+    feed.innerHTML = '<div style="color:var(--text3);font-size:.75rem;text-align:center;padding:20px">No active rescue requests</div>';
+    return;
+  }
+  feed.innerHTML = queue.map((item, rank) => {
+    const sevColor  = SEV_COLORS[item.severity] || '#64748b';
+    const urgColor  = item.urgencyScore >= 80 ? '#ef4444' : item.urgencyScore >= 60 ? '#f97316' : item.urgencyScore >= 40 ? '#eab308' : '#22c55e';
+    const isSOS     = item.source === 'sos';
+    const rankColor = rank === 0 ? '#ef4444' : rank === 1 ? '#f97316' : rank === 2 ? '#eab308' : '#64748b';
+
+    return `
+    <div style="background:var(--glass);border:1px solid var(--border);border-left:3px solid ${sevColor};border-radius:var(--radius-sm);padding:11px 12px;display:flex;flex-direction:column;gap:7px;animation:slide-in .3s ease;margin-bottom:6px">
+
+      <!-- Rank + Type header -->
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+        <div style="display:flex;align-items:center;gap:7px">
+          <div style="width:22px;height:22px;border-radius:50%;background:${rankColor}22;border:1px solid ${rankColor}55;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:800;color:${rankColor};flex-shrink:0">${rank+1}</div>
+          <div style="font-size:.8rem;font-weight:700;color:#e2e8f0">${TYPE_ICONS[item.type]||'⚠️'} ${item.type}</div>
+          ${isSOS ? '<span style="font-size:.58rem;background:rgba(239,68,68,.15);color:#f87171;border:1px solid rgba(239,68,68,.3);padding:1px 6px;border-radius:8px;font-weight:700">🆘 SOS</span>' : ''}
+        </div>
+        <span class="sev-badge ${item.severity}">${item.severity}</span>
+      </div>
+
+      <!-- Location -->
+      <div style="font-size:.68rem;color:var(--text2)">📍 ${escHtml(item.location)}</div>
+
+      <!-- Urgency Score bar -->
+      <div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:3px">
+          <span style="font-size:.6rem;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:.05em">Urgency Score</span>
+          <span style="font-size:.72rem;font-weight:800;color:${urgColor}">${item.urgencyScore}/100</span>
+        </div>
+        <div style="height:5px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden">
+          <div style="height:100%;width:${item.urgencyScore}%;background:linear-gradient(90deg,${urgColor}88,${urgColor});border-radius:3px;transition:width .7s ease"></div>
+        </div>
+      </div>
+
+      <!-- Stats row -->
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px">
+        <div style="background:var(--bg3);border:1px solid var(--border);border-radius:5px;padding:5px 7px;text-align:center">
+          <div style="font-size:.58rem;color:var(--text3);text-transform:uppercase">Risk</div>
+          <div style="font-size:.8rem;font-weight:700;color:${sevColor}">${item.riskScore}%</div>
+        </div>
+        <div style="background:var(--bg3);border:1px solid var(--border);border-radius:5px;padding:5px 7px;text-align:center">
+          <div style="font-size:.58rem;color:var(--text3);text-transform:uppercase">Population</div>
+          <div style="font-size:.8rem;font-weight:700;color:var(--blue)">${item.estimatedPopulation?.formatted||'?'}</div>
+        </div>
+        <div style="background:var(--bg3);border:1px solid var(--border);border-radius:5px;padding:5px 7px;text-align:center">
+          <div style="font-size:.58rem;color:var(--text3);text-transform:uppercase">Spread</div>
+          <div style="font-size:.8rem;font-weight:700;color:var(--text)">${item.spreadRateKmHr > 0 ? item.spreadRateKmHr+'km/h' : 'N/A'}</div>
+        </div>
+      </div>
+
+      <!-- Assigned team -->
+      ${item.assignedTeam ? `
+      <div style="background:rgba(168,85,247,.07);border:1px solid rgba(168,85,247,.2);border-radius:5px;padding:6px 9px;display:flex;align-items:center;justify-content:space-between">
+        <div>
+          <div style="font-size:.68rem;font-weight:700;color:#c084fc">🚒 ${escHtml(item.assignedTeam.name)}</div>
+          <div style="font-size:.6rem;color:var(--text3)">ETA: ${item.assignedTeam.etaMin}min · Match: ${item.assignedTeam.matchScore||'?'}%</div>
+        </div>
+        <div style="font-size:.6rem;color:var(--text3);text-align:right">
+          ${item.assignedTeam.distanceKm ? `${item.assignedTeam.distanceKm}km` : ''}
+        </div>
+      </div>` : `
+      <div style="background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.2);border-radius:5px;padding:6px 9px;font-size:.67rem;color:#f87171">
+        ⚠️ No team assigned — ${rescueTeams?.filter(t=>t.status==='available').length||0} available
+      </div>`}
+
+      <!-- Safe zone + route -->
+      ${item.nearestSafeZone ? `<div style="font-size:.65rem;color:#4ade80">🏥 ${escHtml(item.nearestSafeZone.name)} · Cap: ${item.nearestSafeZone.capacity?.toLocaleString()}</div>` : ''}
+      ${item.evacuationRoute ? `<div style="font-size:.65rem;color:#60a5fa">🛣 ${escHtml(item.evacuationRoute.name)} · ${item.evacuationRoute.distanceKm}km · Hazard: ${item.evacuationRoute.hazardLevel}</div>` : ''}
+
+      <!-- Top actions -->
+      <div style="font-size:.65rem;color:var(--text3)">
+        ${item.actions.slice(0,2).map(a=>`<div style="padding:1px 0">▸ ${escHtml(a)}</div>`).join('')}
+      </div>
+
+      <div style="font-size:.6rem;color:var(--text3);display:flex;justify-content:space-between">
+        <span>Conf: ${Math.round((item.confidence||0)*100)}%</span>
+        <span>${timeAgo(item.createdAt)}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// Auto-refresh priority queue when tab is active
+setInterval(() => {
+  const tab = document.getElementById('tab-priority');
+  if (tab && tab.classList.contains('active')) loadPriorityQueue();
+}, 10000);
+
+// ═══════════════════════════════════════════════════════════════
+// INIT — wire everything up on page load
+// ═══════════════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  initMap();
+  initCharts();
+  refreshAll();
+  // Auto-refresh every 10 seconds
+  setInterval(refreshAll, 10000);
 });
 </script>
 </body>
 </html>
-
-

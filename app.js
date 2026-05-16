@@ -557,6 +557,281 @@ app.get('/api/mock/status', (req, res) => {
   });
 });
 
+// ── SOS Emergency Reports ─────────────────────────────────────────────────
+let sosReports = [];   // in-memory store for SOS reports
+
+// POST /api/sos — submit an emergency SOS report
+app.post('/api/sos', (req, res) => {
+  const { type, severity, lat, lng, locationName, description, timestamp } = req.body;
+  if (!type) return res.status(400).json({ error: 'type is required' });
+
+  const reportLat = parseFloat(lat) || 20.0;
+  const reportLng = parseFloat(lng) || 78.0;
+
+  // Find nearest available rescue team
+  let nearestTeam = null;
+  let minDist = Infinity;
+  for (const team of rescueTeams) {
+    if (team.status !== 'available') continue;
+    const dist = haversine(reportLat, reportLng, team.lat, team.lng);
+    if (dist < minDist) { minDist = dist; nearestTeam = team; }
+  }
+
+  // Find nearest safe zone
+  let nearestSafeZone = null;
+  let minSzDist = Infinity;
+  for (const sz of SAFE_ZONES) {
+    const dist = haversine(reportLat, reportLng, sz.lat, sz.lng);
+    if (dist < minSzDist) { minSzDist = dist; nearestSafeZone = sz; }
+  }
+
+  const etaMin = nearestTeam ? Math.round((minDist / 60) * 60) : null;
+
+  // Mark team as assigned
+  if (nearestTeam) {
+    const ref = rescueTeams.find(t => t.id === nearestTeam.id);
+    if (ref) ref.status = 'assigned';
+  }
+
+  const report = {
+    id:            require('crypto').randomUUID(),
+    type,
+    severity:      severity || 'high',
+    lat:           reportLat,
+    lng:           reportLng,
+    locationName:  locationName || 'Unknown location',
+    description:   description || '',
+    timestamp:     timestamp || new Date().toISOString(),
+    status:        'received',
+    assignedTeam:  nearestTeam ? { id: nearestTeam.id, name: nearestTeam.name, etaMin } : null,
+    nearestSafeZone: nearestSafeZone ? { name: nearestSafeZone.name, type: nearestSafeZone.type, distanceKm: Math.round(minSzDist * 10) / 10 } : null,
+    statusHistory: [
+      { status: 'received',   time: new Date().toISOString() },
+      ...(nearestTeam ? [{ status: 'team_assigned', time: new Date(Date.now() + 30000).toISOString() }] : []),
+    ],
+    smsSent: {
+      sent: true,
+      to: '112 Emergency Services',
+      message: `SOS: ${type} emergency at ${locationName || 'GPS location'}. Severity: ${severity || 'high'}. Rescue team ${nearestTeam?.name || 'being assigned'}.`,
+      timestamp: new Date().toISOString(),
+    },
+  };
+
+  sosReports.unshift(report);
+  if (sosReports.length > 200) sosReports = sosReports.slice(0, 200);
+
+  console.log(`[SOS] ${type} emergency reported at ${locationName || `${reportLat},${reportLng}`} — Team: ${nearestTeam?.name || 'none available'}`);
+  res.status(201).json(report);
+});
+
+// GET /api/sos — list all SOS reports
+app.get('/api/sos', (req, res) => {
+  res.json(sosReports);
+});
+
+// PATCH /api/sos/:id/status — update rescue status
+app.patch('/api/sos/:id/status', (req, res) => {
+  const { status } = req.body;
+  const valid = ['received','team_assigned','dispatched','evacuation_in_progress','rescued'];
+  if (!valid.includes(status)) return res.status(400).json({ error: 'Invalid status' });
+  const report = sosReports.find(r => r.id === req.params.id);
+  if (!report) return res.status(404).json({ error: 'SOS report not found' });
+  report.status = status;
+  report.statusHistory.push({ status, time: new Date().toISOString() });
+  res.json(report);
+});
+
+// ── AI Rescue Prioritization Engine ───────────────────────────────────────
+
+// Population density multipliers by location type
+const POPULATION_DENSITY = {
+  urban:    { base: 50000, perKm2: 8000 },
+  coastal:  { base: 25000, perKm2: 3000 },
+  inland:   { base: 15000, perKm2: 2000 },
+  forested: { base: 5000,  perKm2: 500  },
+  seismic:  { base: 10000, perKm2: 1500 },
+};
+
+// Disaster spread rate (km²/hr) — affects urgency
+const SPREAD_RATE = {
+  Flood:      2.5,
+  Cyclone:    8.0,
+  Wildfire:   4.0,
+  Earthquake: 0.0,  // instantaneous
+  Landslide:  1.5,
+};
+
+// Team capability match scores (0–1)
+const TEAM_CAPABILITY = {
+  water:   { Flood: 1.0, Cyclone: 0.8, Wildfire: 0.3, Earthquake: 0.5 },
+  fire:    { Flood: 0.3, Cyclone: 0.4, Wildfire: 1.0, Earthquake: 0.6 },
+  search:  { Flood: 0.7, Cyclone: 0.6, Wildfire: 0.5, Earthquake: 1.0 },
+  medical: { Flood: 0.6, Cyclone: 0.6, Wildfire: 0.6, Earthquake: 0.8 },
+  general: { Flood: 0.7, Cyclone: 0.7, Wildfire: 0.7, Earthquake: 0.7 },
+};
+
+/**
+ * Calculate urgency score (0–100) for a disaster event.
+ * Formula: weighted sum of severity, risk score, spread rate, population, and time elapsed.
+ */
+function calcUrgencyScore(event) {
+  const sevWeight   = { critical: 40, high: 28, moderate: 15, low: 5 };
+  const sevScore    = sevWeight[event.severity] || 0;
+  const riskScore   = (event.riskScore || 50) * 0.25;           // 0–25 pts
+  const spreadScore = Math.min(15, (SPREAD_RATE[event.type] || 1) * 1.5); // 0–15 pts
+  const ageMin      = (Date.now() - new Date(event.createdAt).getTime()) / 60000;
+  const ageScore    = Math.min(10, ageMin * 0.5);               // 0–10 pts (older = more urgent)
+  const confScore   = (event.confidence || 0.5) * 10;           // 0–10 pts
+
+  return Math.min(100, Math.round(sevScore + riskScore + spreadScore + ageScore + confScore));
+}
+
+/**
+ * Estimate affected population for an event.
+ */
+function estimateAffectedPopulation(event) {
+  const loc  = MONITORED_LOCATIONS.find(l => l.id === event.locationId);
+  const type = loc?.type || 'inland';
+  const density = POPULATION_DENSITY[type] || POPULATION_DENSITY.inland;
+  const sevMultiplier = { critical: 1.0, high: 0.6, moderate: 0.3, low: 0.1 };
+  const mult = sevMultiplier[event.severity] || 0.3;
+  const estimated = Math.round((density.base + density.perKm2 * 10) * mult);
+  return {
+    estimated,
+    formatted: estimated >= 1000 ? `${(estimated / 1000).toFixed(1)}K` : String(estimated),
+    locationType: type,
+  };
+}
+
+/**
+ * Find best-matched rescue team for a disaster type and location.
+ * Considers: availability, proximity, and capability match.
+ */
+function findBestTeam(event) {
+  const available = rescueTeams.filter(t => t.status === 'available');
+  if (!available.length) return null;
+
+  let best = null;
+  let bestScore = -Infinity;
+
+  for (const team of available) {
+    const dist     = haversine(event.lat, event.lng, team.lat, team.lng);
+    const etaMin   = Math.round((dist / 60) * 60);
+    const proxScore = Math.max(0, 100 - etaMin * 2);           // closer = higher
+    const capScore  = (TEAM_CAPABILITY[team.type]?.[event.type] || 0.5) * 100;
+    const total     = proxScore * 0.6 + capScore * 0.4;
+
+    if (total > bestScore) {
+      bestScore = total;
+      best = { ...team, distanceKm: Math.round(dist * 10) / 10, etaMin, matchScore: Math.round(total) };
+    }
+  }
+  return best;
+}
+
+/**
+ * Build the full rescue priority queue from active events + SOS reports.
+ * Returns items sorted by urgency score descending.
+ */
+function buildRescuePriorityQueue() {
+  const queue = [];
+
+  // From active disaster events
+  for (const event of activeEvents.filter(e => e.status === 'active')) {
+    const urgency    = calcUrgencyScore(event);
+    const population = estimateAffectedPopulation(event);
+    const bestTeam   = findBestTeam(event) || (event.coordination ? { name: event.coordination.teamName, etaMin: event.coordination.responseTimeMin, matchScore: 80 } : null);
+    const route      = EVACUATION_ROUTES.find(r => r.from === event.locationId) || null;
+    const safeZone   = route ? SAFE_ZONES.find(s => s.id === route.to) : null;
+
+    queue.push({
+      id:               event.id,
+      source:           'prediction',
+      type:             event.type,
+      severity:         event.severity,
+      location:         event.location,
+      lat:              event.lat,
+      lng:              event.lng,
+      urgencyScore:     urgency,
+      riskScore:        event.riskScore || 50,
+      confidence:       event.confidence,
+      estimatedPopulation: population,
+      assignedTeam:     bestTeam,
+      evacuationRoute:  route ? { name: route.name, distanceKm: route.distanceKm, hazardLevel: route.hazardLevel } : null,
+      nearestSafeZone:  safeZone ? { name: safeZone.name, type: safeZone.type, capacity: safeZone.capacity } : null,
+      spreadRateKmHr:   SPREAD_RATE[event.type] || 0,
+      createdAt:        event.createdAt,
+      actions:          (event.actions || []).slice(0, 3),
+    });
+  }
+
+  // From SOS reports (unresolved)
+  for (const sos of sosReports.filter(r => r.status !== 'rescued')) {
+    const sevScore = { critical: 38, high: 26, moderate: 14, low: 5 };
+    const urgency  = Math.min(100, (sevScore[sos.severity] || 20) + 20); // SOS always gets urgency boost
+    queue.push({
+      id:               sos.id,
+      source:           'sos',
+      type:             sos.type,
+      severity:         sos.severity,
+      location:         sos.locationName,
+      lat:              sos.lat,
+      lng:              sos.lng,
+      urgencyScore:     urgency,
+      riskScore:        sevScore[sos.severity] * 2 || 50,
+      confidence:       1.0,  // citizen-reported = confirmed
+      estimatedPopulation: { estimated: 1, formatted: '1+', locationType: 'citizen' },
+      assignedTeam:     sos.assignedTeam ? { name: sos.assignedTeam.name, etaMin: sos.assignedTeam.etaMin, matchScore: 90 } : null,
+      evacuationRoute:  null,
+      nearestSafeZone:  sos.nearestSafeZone || null,
+      spreadRateKmHr:   0,
+      createdAt:        sos.timestamp,
+      actions:          ['Dispatch nearest rescue team', 'Establish contact with citizen', 'Provide first aid guidance'],
+      sosStatus:        sos.status,
+    });
+  }
+
+  // Sort by urgency score descending, then by severity
+  queue.sort((a, b) => {
+    if (b.urgencyScore !== a.urgencyScore) return b.urgencyScore - a.urgencyScore;
+    const sevOrd = { critical: 3, high: 2, moderate: 1, low: 0 };
+    return (sevOrd[b.severity] || 0) - (sevOrd[a.severity] || 0);
+  });
+
+  return queue;
+}
+
+// GET /api/rescue-priority — full AI rescue priority queue
+app.get('/api/rescue-priority', (req, res) => {
+  const queue = buildRescuePriorityQueue();
+  res.json({
+    queue,
+    summary: {
+      total:        queue.length,
+      critical:     queue.filter(q => q.severity === 'critical').length,
+      high:         queue.filter(q => q.severity === 'high').length,
+      avgUrgency:   queue.length ? Math.round(queue.reduce((s, q) => s + q.urgencyScore, 0) / queue.length) : 0,
+      totalPopulation: queue.reduce((s, q) => s + (q.estimatedPopulation?.estimated || 0), 0),
+      teamsNeeded:  queue.filter(q => !q.assignedTeam).length,
+    },
+  });
+});
+
+// ── AI Rescue Prioritization Engine ───────────────────────────────────────
+app.get('/api/drones', (req, res) => {
+  // Return drone fleet status enriched with nearest active disaster event
+  const droneData = [
+    { id: 'dr-1', name: 'Eagle-1',   type: 'Surveillance',    battery: 92, status: 'idle',     camera: 'HD 4K',         altitude: 120 },
+    { id: 'dr-2', name: 'Hawk-2',    type: 'Search & Rescue', battery: 78, status: 'idle',     camera: 'Thermal IR',    altitude: 80  },
+    { id: 'dr-3', name: 'Falcon-3',  type: 'Mapping',         battery: 65, status: 'idle',     camera: 'Multispectral', altitude: 200 },
+    { id: 'dr-4', name: 'Condor-4',  type: 'Rescue Relay',    battery: 88, status: 'idle',     camera: 'Night Vision',  altitude: 150 },
+    { id: 'dr-5', name: 'Osprey-5',  type: 'Surveillance',    battery: 55, status: 'charging', camera: 'HD 4K',         altitude: 0   },
+    { id: 'dr-6', name: 'Kestrel-6', type: 'Search & Rescue', battery: 97, status: 'idle',     camera: 'Thermal IR',    altitude: 100 },
+  ];
+  const activeEvents = activeEvents ? activeEvents.filter(e => e.status === 'active') : [];
+  res.json({ drones: droneData, activeDisasterZones: activeEvents.length });
+});
+
 // ── Start server + ingestion loop ──────────────────────────────────────────
 const INGESTION_INTERVAL_MS = parseInt(process.env.INGESTION_INTERVAL_MS || '30000', 10);
 
