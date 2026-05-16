@@ -1,53 +1,78 @@
-# AI Predictive Disaster Management Platform
+# 🌍 AI Predictive Disaster Management Platform
 
-## Overview
-
-AI Predictive Disaster Management Platform is an intelligent emergency response and disaster prediction system designed to predict disasters before occurrence and coordinate rescue operations automatically.
-
-The platform analyzes environmental conditions, generates AI-based disaster alerts, coordinates rescue teams, identifies safe zones, and supports emergency evacuation management.
+> An AI-powered disaster prediction and rescue coordination system that helps authorities predict disasters before occurrence and coordinate emergency evacuation and rescue operations automatically.
 
 ---
 
-## Features
+## 🚀 Overview
 
-- AI-based disaster prediction
-- Real-time emergency alerts
-- Rescue team coordination
+Traditional disaster management systems are reactive and heavily depend on manual reporting.
+
+Our platform transforms disaster response into a **proactive AI-driven system** by:
+- Predicting disasters early
+- Generating emergency alerts
+- Coordinating rescue teams
+- Identifying safe zones
+- Managing evacuation routes
+
+---
+
+## ✨ Key Features
+
+### 🤖 AI Disaster Prediction
+- Flood risk detection
+- Cyclone prediction
+- Wildfire risk analysis
+- Earthquake monitoring
+
+### 🚨 Emergency Alert System
+- Citizen safety notifications
+- Rescue team alerts
+- Evacuation instructions
+- Severity warnings
+
+### 🗺 Rescue Coordination
 - Safe zone identification
-- Interactive disaster map
-- Emergency SOS support
-- Severity analytics dashboard
-- Prediction trend monitoring
-- Offline emergency reporting simulation
 - Evacuation route guidance
+- Rescue team assignment
+- Emergency response tracking
+
+### 📊 Real-Time Dashboard
+- Disaster analytics
+- Severity distribution
+- Prediction trends
+- Active emergency monitoring
+
+### 📡 Offline Emergency Support
+- SOS request queue
+- Offline-first emergency reporting
+- Automatic synchronization
 
 ---
 
-## Technologies Used
+## 🛠 Technologies Used
 
-- Node.js
-- Express.js
-- JavaScript
-- HTML/CSS
-- Leaflet.js
-- Chart.js
-- TensorFlow.js
-
----
-
-## System Workflow
-
-1. Environmental data is analyzed
-2. AI predicts disaster risks
-3. Emergency alerts are generated
-4. Rescue teams receive notifications
-5. Safe zones and evacuation routes are displayed
-6. Analytics dashboard updates in real time
+| Technology | Purpose |
+|---|---|
+| Node.js | Backend |
+| Express.js | API Server |
+| JavaScript | Core Logic |
+| Chart.js | Analytics Dashboard |
+| Leaflet.js | Interactive Maps |
+| TensorFlow.js | AI Prediction Support |
+| HTML/CSS | Frontend UI |
 
 ---
 
-## Run Locally
+## ⚙ System Workflow
 
-```bash
-npm install
-npm start
+```text
+Environmental Data
+        ↓
+AI Prediction Engine
+        ↓
+Risk Analysis & Alerts
+        ↓
+Rescue Coordination
+        ↓
+Safe Zone & Evacuation Guidance
